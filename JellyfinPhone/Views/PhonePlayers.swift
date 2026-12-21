@@ -1,0 +1,373 @@
+import SwiftUI
+import AVKit
+import MediaPlayer
+
+// MARK: - Video
+
+struct PhoneVideoPlayer: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let video = app.playback.video
+        ZStack {
+            Color.black.ignoresSafeArea()
+            AVPlayerControllerView(player: video.player)
+                .ignoresSafeArea()
+            if video.isLoading && video.currentTime < 0.5 {
+                ProgressView().controlSize(.large).tint(.white)
+            }
+            if let error = video.error {
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.largeTitle).foregroundStyle(.yellow)
+                    Text(error).multilineTextAlignment(.center)
+                    HStack {
+                        Button("Close") { video.stop() }.buttonStyle(.glass)
+                        Button("Retry") { video.jump(to: video.index) }.buttonStyle(.glassProminent)
+                    }
+                }
+                .padding(30)
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            HStack(spacing: 10) {
+                Button { video.stop() } label: { Image(systemName: "xmark").font(.headline).frame(width: 40, height: 40) }
+                    .buttonStyle(.glass).buttonBorderShape(.circle)
+                if video.isLive, let ch = video.current {
+                    if video.queue.count > 1 {
+                        Button { video.changeChannel(by: -1) } label: { Image(systemName: "chevron.down").frame(width: 32, height: 32) }
+                            .buttonStyle(.glass).buttonBorderShape(.circle)
+                            .accessibilityLabel("Previous channel")
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text([ch.channelNumber, ch.name].compactMap { $0 }.joined(separator: "  "))
+                            .font(.caption.weight(.semibold)).lineLimit(1)
+                        if let p = ch.currentProgram, p.isAiring(), let name = p.name {
+                            Text(name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .glassEffect(.regular, in: .capsule)
+                    if video.queue.count > 1 {
+                        Button { video.changeChannel(by: 1) } label: { Image(systemName: "chevron.up").frame(width: 32, height: 32) }
+                            .buttonStyle(.glass).buttonBorderShape(.circle)
+                            .accessibilityLabel("Next channel")
+                    }
+                }
+            }
+            .padding(.leading, 16).padding(.top, 8)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if let next = video.upNext {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Up Next in \(video.countdown)s").font(.caption).foregroundStyle(.secondary)
+                    Text(next.name ?? "").font(.headline).lineLimit(1)
+                    HStack {
+                        Button("Play Now") { video.playUpNextNow() }.buttonStyle(.glassProminent)
+                        Button("Cancel") { video.cancelUpNext() }.buttonStyle(.glass)
+                    }
+                }
+                .padding(16)
+                .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                .padding(24)
+            }
+        }
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+    }
+}
+
+/// AVKit's full player UI: scrubbing, audio/subtitle menus, AirPlay and Picture in Picture.
+struct AVPlayerControllerView: UIViewControllerRepresentable {
+    let player: AVPlayer
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let vc = AVPlayerViewController()
+        vc.player = player
+        vc.allowsPictureInPicturePlayback = true
+        vc.canStartPictureInPictureAutomaticallyFromInline = true
+        vc.videoGravity = .resizeAspect
+        return vc
+    }
+
+    func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {
+        if vc.player !== player { vc.player = player }
+    }
+}
+
+// MARK: - Now Playing
+
+struct PhoneNowPlayingView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var scrub: Double?
+    @State private var showQueue = false
+
+    var body: some View {
+        let music = app.playback.music
+        VStack(spacing: 18) {
+            Capsule().fill(.secondary).frame(width: 40, height: 5).padding(.top, 8)
+            if showQueue {
+                queue
+            } else {
+                Spacer(minLength: 0)
+                RemoteImage(music.current?.posterURL(app.client, width: 900), symbol: "music.note")
+                    .aspectRatio(1, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 16))
+                    .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
+                    .scaleEffect(music.isPlaying ? 1 : 0.88)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.7), value: music.isPlaying)
+                    .padding(.horizontal, 8)
+                Spacer(minLength: 0)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(music.current?.name ?? "").font(.title3.bold()).lineLimit(1)
+                Text(music.current?.albumArtist ?? music.current?.artists?.first ?? "").foregroundStyle(.secondary).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(spacing: 4) {
+                Slider(value: Binding(get: { scrub ?? music.currentTime }, set: { scrub = $0 }),
+                       in: 0...max(music.duration, 1)) { editing in
+                    if editing { music.beginScrub() } else if let s = scrub { music.endScrub(at: s); scrub = nil }
+                }
+                HStack {
+                    Text(Fmt.clock(scrub ?? music.currentTime))
+                    Spacer()
+                    if music.isTranscoding { Text("Transcoding").font(.caption2) }
+                    Spacer()
+                    Text("-" + Fmt.clock(max(music.duration - (scrub ?? music.currentTime), 0)))
+                }
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+
+            HStack {
+                Button { music.toggleShuffle() } label: {
+                    Image(systemName: "shuffle").foregroundStyle(music.shuffleEnabled ? Theme.accent : .secondary)
+                }
+                Spacer()
+                Button { music.previous() } label: { Image(systemName: "backward.fill").font(.title) }
+                Spacer()
+                Button { music.togglePlayPause() } label: {
+                    Image(systemName: music.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 44))
+                }
+                Spacer()
+                Button { music.next() } label: { Image(systemName: "forward.fill").font(.title) }.disabled(!music.hasNext)
+                Spacer()
+                Button { music.cycleRepeat() } label: {
+                    Image(systemName: music.repeatMode == .one ? "repeat.1" : "repeat")
+                        .foregroundStyle(music.repeatMode == .off ? .secondary : Theme.accent)
+                }
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 14) {
+                Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                SystemVolumeSlider().frame(height: 30)
+                Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+            }
+
+            HStack {
+                AirPlayButton().frame(width: 36, height: 36)
+                Spacer()
+                Button { withAnimation { showQueue.toggle() } } label: {
+                    Image(systemName: "list.bullet").font(.title3).foregroundStyle(showQueue ? Theme.accent : .secondary)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 28)
+        .padding(.bottom, 12)
+        .background {
+            RemoteImage(music.current?.posterURL(app.client, width: 300), symbol: "music.note")
+                .blur(radius: 60).opacity(0.6).ignoresSafeArea()
+                .overlay(Color.black.opacity(0.35).ignoresSafeArea())
+        }
+        .presentationDragIndicator(.hidden)
+        .onChange(of: music.isActive) { _, active in if !active { dismiss() } }
+    }
+
+    private var queue: some View {
+        let music = app.playback.music
+        return ScrollViewReader { proxy in
+            List {
+                ForEach(Array(music.queue.enumerated()), id: \.offset) { i, t in
+                    Button { music.jump(to: i) } label: { TrackRow(track: t, showArt: true) }
+                        .listRowBackground(Color.clear)
+                        .opacity(i < music.index ? 0.45 : 1)
+                        .id(i)
+                        .swipeActions { if i != music.index { Button("Remove", role: .destructive) { music.remove(at: i) } } }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .onAppear { proxy.scrollTo(music.index, anchor: .top) }
+        }
+    }
+}
+
+struct SystemVolumeSlider: UIViewRepresentable {
+    func makeUIView(context: Context) -> MPVolumeView {
+        let v = MPVolumeView()
+        v.showsVolumeSlider = true
+        return v
+    }
+    func updateUIView(_ uiView: MPVolumeView, context: Context) {}
+}
+
+struct AirPlayButton: UIViewRepresentable {
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let v = AVRoutePickerView()
+        v.tintColor = .secondaryLabel
+        v.activeTintColor = UIColor(Theme.accent)
+        return v
+    }
+    func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
+}
+
+// MARK: - Live TV
+
+struct PhoneLiveTVView: View {
+    @Environment(AppModel.self) private var app
+    @State private var channels: [BaseItem] = []
+    @State private var error: String?
+    @State private var loaded = false
+    @State private var favoritesOnly = false
+    @State private var query = ""
+    #if DEBUG
+    nonisolated(unsafe) static var debugAutoplayed = false
+    #endif
+
+    private var shown: [BaseItem] {
+        channels.filter { c in
+            (!favoritesOnly || c.userData?.isFavorite == true) &&
+            (query.isEmpty || (c.name ?? "").localizedCaseInsensitiveContains(query)
+                || (c.channelNumber ?? "").hasPrefix(query)
+                || (c.currentProgram?.name ?? "").localizedCaseInsensitiveContains(query))
+        }
+    }
+    /// The server returned channels but no program for any of them: it has no guide source.
+    private var noGuide: Bool { loaded && !channels.isEmpty && channels.allSatisfy { $0.currentProgram == nil } }
+
+    var body: some View {
+        TimelineView(.everyMinute) { ctx in
+            List {
+                if noGuide && !favoritesOnly && query.isEmpty {
+                    Section {
+                        Label {
+                            Text("No TV guide data. Channels play fine; add a guide provider (XMLTV or Schedules Direct) under Live TV in the Jellyfin Dashboard to see what's on.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        } icon: { Image(systemName: "calendar.badge.exclamationmark").foregroundStyle(.orange) }
+                    }
+                }
+                ForEach(shown) { ch in row(ch, now: ctx.date) }
+            }
+            .overlay {
+                if !loaded {
+                    ProgressView()
+                } else if let error, channels.isEmpty {
+                    ErrorView(message: error) { Task { await load() } }
+                } else if channels.isEmpty {
+                    ContentUnavailableView("No Channels", systemImage: "antenna.radiowaves.left.and.right",
+                                           description: Text("Your server has no Live TV channels. Add a tuner (e.g. HDHomeRun) in the Jellyfin Dashboard under Live TV."))
+                } else if shown.isEmpty && !query.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else if shown.isEmpty && favoritesOnly {
+                    ContentUnavailableView("No Favorite Channels", systemImage: "star",
+                                           description: Text("Swipe left on a channel to add it to your favorites."))
+                }
+            }
+        }
+        .navigationTitle("Live TV")
+        .searchable(text: $query, prompt: "Channel or show")
+        .toolbar {
+            ToolbarItem {
+                Button { favoritesOnly.toggle() } label: { Image(systemName: favoritesOnly ? "star.fill" : "star") }
+                    .accessibilityLabel(favoritesOnly ? "Show all channels" : "Show favorites only")
+            }
+        }
+        .refreshable { await load() }
+        .task(id: app.refreshToken) {
+            await load()
+            #if DEBUG
+            // JF_LIVETV=play tunes the first channel once (dev testing).
+            if ProcessInfo.processInfo.environment["JF_LIVETV"] == "play", !Self.debugAutoplayed, let first = shown.first {
+                Self.debugAutoplayed = true
+                play(first)
+            }
+            #endif
+            // Keep "on now" current while the tab is open.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(120))
+                if Task.isCancelled { return }
+                await load()
+            }
+        }
+    }
+
+    private func row(_ ch: BaseItem, now: Date) -> some View {
+        Button { play(ch) } label: {
+            HStack(spacing: 12) {
+                RemoteImage(ch.imageTags?["Primary"] == nil ? nil : app.client?.imageURL(ch.id, .primary, tag: ch.imageTags?["Primary"], maxWidth: 160),
+                            contentMode: .fit, symbol: "tv")
+                    .frame(width: 56, height: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(ch.channelNumber ?? "").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(ch.name ?? "").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        if ch.userData?.isFavorite == true { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
+                    }
+                    if let p = ch.currentProgram, p.isAiring(at: now) {
+                        Text(p.name ?? "").font(.caption).lineLimit(1)
+                        if let pr = p.progress(at: now) { ProgressView(value: pr).tint(Theme.accent) }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .swipeActions {
+            let fav = ch.userData?.isFavorite == true
+            Button(fav ? "Unfavorite" : "Favorite", systemImage: fav ? "star.slash" : "star") { toggleFavorite(ch) }
+                .tint(.yellow)
+        }
+    }
+
+    /// The channel-up/down ring is the list as currently shown (favorites / search applied).
+    private func play(_ ch: BaseItem) {
+        let ring = shown
+        app.playback.playChannel(ring, startAt: ring.firstIndex(where: { $0.id == ch.id }) ?? 0)
+    }
+
+    private func toggleFavorite(_ ch: BaseItem) {
+        guard let i = channels.firstIndex(where: { $0.id == ch.id }) else { return }
+        let on = channels[i].userData?.isFavorite != true
+        func set(_ v: Bool) {
+            guard let j = channels.firstIndex(where: { $0.id == ch.id }) else { return }
+            if channels[j].userData == nil { channels[j].userData = UserItemData() }
+            channels[j].userData?.isFavorite = v
+        }
+        set(on)   // optimistic; undone if the server refuses
+        Task {
+            do { try await app.client?.setFavorite(ch.id, on) } catch { set(!on) }
+        }
+    }
+
+    private func load() async {
+        guard let client = app.client else { return }
+        do {
+            let ch = try await client.liveTvChannels()
+            if Task.isCancelled { return }
+            channels = ch.sorted(by: BaseItem.channelOrder)
+            error = nil
+        } catch is CancellationError {
+            return
+        } catch let e as URLError where e.code == .cancelled {
+            return
+        } catch {
+            self.error = error.localizedDescription
+        }
+        loaded = true
+    }
+}
