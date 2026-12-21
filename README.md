@@ -8,6 +8,22 @@ There are no web views and no third-party dependencies.
 ![Swift](https://img.shields.io/badge/Swift-5-orange)
 ![UI](https://img.shields.io/badge/UI-SwiftUI-purple)
 
+## Why I built this
+
+### The problem
+
+I run Jellyfin at home and watch and listen on a Mac and an iPhone. The existing clients each felt different on each device: different layouts, different controls, and different features depending on which app I opened. I also couldn't put the things I use most in front. Every client ships its own fixed set of features and priorities, and I had to work around them.
+
+### The goal
+
+- **The same experience on macOS and iPhone.** One design language and one mental model. Home, libraries, music and Live TV work the same way on both. On the Mac I can use the keyboard, and on the iPhone I use touch.
+- **My features first.** The things I reach for every day sit at the front: Continue Watching, music with a real equalizer and track details, Live TV channel surfing with favorites, and fast switching between LAN and remote addresses. They aren't hidden behind settings menus.
+- **Start small and grow it as needed.** I didn't want to settle for someone else's standard feature set. I started with the basics (sign in, browse, play) and add or improve a feature when I need it. The equalizer, the Live TV guide, multi-address failover and the Apple Watch remote were each added that way.
+
+### The approach
+
+It's a native SwiftUI app that talks directly to the Jellyfin REST API, with no web views and no third-party dependencies. The code stays small, so adding the next feature takes an evening, not a fork of someone else's large codebase.
+
 ## Screenshots
 
 ### macOS
