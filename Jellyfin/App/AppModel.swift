@@ -1,6 +1,6 @@
 import SwiftUI
 import Network
-#if os(iOS)
+#if !os(macOS)
 import AVFoundation
 #endif
 
@@ -76,7 +76,7 @@ final class AppModel {
             do {
                 try await connect(to: server)
                 try await signIn(username: user, password: env["JF_PASS"] ?? "", persist: false)
-                if let id = env["JF_AUTOPLAY"] { playback.play(PlayRequest(itemId: id, startTicks: nil)) }
+                if let id = env["JF_AUTOPLAY"] { playback.play(PlayRequest(itemId: id, startTicks: env["JF_START"].flatMap(Int64.init).map { $0 * 10_000_000 })) }
                 if env["JF_MUTE"] != nil { playback.music.volume = 0 }
                 if let id = env["JF_SHUFFLE"] { playback.shuffleLibrary(id); playback.showNowPlaying = env["JF_NOWPLAYING"] != nil }
                 return
@@ -139,6 +139,17 @@ final class AppModel {
     func signIn(username: String, password: String, persist: Bool = true) async throws {
         guard let client else { phase = .connect; return }
         let result = try await client.authenticate(username: username, password: password)
+        await completeSignIn(result, client: client, persist: persist)
+    }
+
+    /// Finishes a Quick Connect sign-in once the code was approved on another device.
+    func signIn(quickConnectSecret secret: String) async throws {
+        guard let client else { phase = .connect; return }
+        let result = try await client.authenticate(quickConnectSecret: secret)
+        await completeSignIn(result, client: client, persist: true)
+    }
+
+    private func completeSignIn(_ result: AuthenticationResult, client: JellyfinClient, persist: Bool) async {
         user = result.user
         if persist {
             Keychain.set(result.accessToken, for: result.user.id)
