@@ -127,7 +127,9 @@ struct HoverLift: ViewModifier {
             .scaleEffect(hovering ? 1.04 : 1)
             .shadow(color: .black.opacity(hovering ? 0.5 : 0.25), radius: hovering ? 18 : 8, y: hovering ? 10 : 4)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: hovering)
+            #if !os(tvOS)
             .onHover { hovering = $0 }
+            #endif
     }
 }
 
@@ -256,7 +258,9 @@ struct PlayGlyphOnHover: View {
             .animation(.spring(response: 0.25), value: hovering)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(.rect)
+            #if !os(tvOS)
             .onHover { hovering = $0 }
+            #endif
     }
 }
 

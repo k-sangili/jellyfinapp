@@ -241,6 +241,9 @@ final class PlayerEngine {
             let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": ["Authorization": client.authorizationHeader]])
             let playerItem = AVPlayerItem(asset: asset)
             playerItem.preferredForwardBufferDuration = kind == .video ? 30 : 0
+            #if os(tvOS)
+            if kind == .video { playerItem.externalMetadata = Self.metadata(for: item) }
+            #endif
             if item.kind == .tvChannel {
                 // Start a few segments behind the live edge: a freshly opened tuner
                 // transcode has only 1–2 segments, and starting at the very edge stalls.
@@ -332,12 +335,16 @@ final class PlayerEngine {
             if hasNext { next() } else { await reportStoppedIfNeeded(); app?.refreshToken += 1 }
             return
         }
-        // Video: offer next episode.
+        // Video: offer next episode. If the player is closed or moves on while we ask
+        // the server, the generation changes and nothing must start behind the user's back.
+        let gen = loadGeneration
         await reportStoppedIfNeeded()
         app?.refreshToken += 1
-        guard let item = current, item.kind == .episode, let sid = item.seriesId, let client else { return }
+        guard gen == loadGeneration else { return }
+        guard let item = current, item.kind == .episode, let sid = item.seriesId, let client else { closeAfterLastVideo(); return }
         let eps = (try? await client.episodes(seriesId: sid, startItemId: item.id, limit: 2)) ?? []
-        guard let next = eps.first(where: { $0.id != item.id }) else { return }
+        guard gen == loadGeneration else { return }
+        guard let next = eps.first(where: { $0.id != item.id }) else { closeAfterLastVideo(); return }
         upNext = next
         countdown = 10
         countdownTask?.cancel()
@@ -350,6 +357,46 @@ final class PlayerEngine {
             playUpNextNow()
         }
     }
+
+    /// Apple TV has no window to fall back to, so return to browsing instead of
+    /// sitting on the last frame.
+    private func closeAfterLastVideo() {
+        #if os(tvOS)
+        stop()
+        #endif
+    }
+
+    #if os(tvOS)
+    /// Fits the info panel's three lines. The panel once hung in text layout on tvOS 27
+    /// (watchdog kill), so keep it off the path that truncates long text with "MORE".
+    private static func shortened(_ text: String) -> String {
+        let limit = 220
+        let flat = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        guard flat.count > limit else { return flat }
+        let cut = flat.prefix(limit)
+        return (cut.lastIndex(of: " ").map { String(cut[..<$0]) } ?? String(cut)) + "…"
+    }
+
+    /// Title, subtitle and description shown in the system player's info panel.
+    private static func metadata(for item: BaseItem) -> [AVMetadataItem] {
+        func make(_ id: AVMetadataIdentifier, _ value: String?) -> AVMetadataItem? {
+            guard let value, !value.isEmpty else { return nil }
+            let m = AVMutableMetadataItem()
+            m.identifier = id
+            m.value = value as NSString
+            m.extendedLanguageTag = "und"
+            return m
+        }
+        let subtitle: String? = switch item.kind {
+        case .episode: [item.seriesName, item.episodeLabel].compactMap { $0 }.joined(separator: " · ")
+        case .tvChannel: item.currentProgram.flatMap { $0.isAiring() ? $0.name : nil }
+        default: Fmt.year(item)
+        }
+        let title = item.kind == .tvChannel ? [item.channelNumber, item.name].compactMap { $0 }.joined(separator: "  ") : item.name
+        return [make(.commonIdentifierTitle, title), make(.iTunesMetadataTrackSubTitle, subtitle),
+                make(.commonIdentifierDescription, item.overview.map(shortened))].compactMap { $0 }
+    }
+    #endif
 
     /// Called when the app quits: tell the server playback stopped (which also frees a
     /// live TV tuner) and wait briefly for the request, since the process is about to exit.

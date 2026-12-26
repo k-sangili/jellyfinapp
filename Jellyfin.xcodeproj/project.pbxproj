@@ -16,8 +16,11 @@
 		188228EF249D5148DDAF689B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9990466D5C18C992A6611352 /* Assets.xcassets */; };
 		1A177793BF0D32D4306ADDD3 /* MusicViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1B34875C68ACDAA2A52DB0 /* MusicViews.swift */; };
 		21BB182C3719A0112F85EF38 /* PlayerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC41FCD64B08E6B5A9C02EE0 /* PlayerScreen.swift */; };
+		28AB5FA437FD4BC0A77FD9C6 /* JellyfinClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01080A1228AB663B74A86C28 /* JellyfinClient.swift */; };
+		2BA6E75E373BC460F70E5238 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA02D7E539DB6AED0BC88AC /* Components.swift */; };
 		2FC7665B086BB4FF7FA5F502 /* WatchImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D31530B9E48B7C7D5BEC368E /* WatchImageLoader.swift */; };
 		327BB83B4087291F7296360E /* PhoneBrowse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6571BB9B49653AF7D8C82812 /* PhoneBrowse.swift */; };
+		3AB12D75EA5F04C7057C2711 /* TVRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = C24702FD5EC603F00090715A /* TVRoot.swift */; };
 		3B47BA3B30E83101D256FD5F /* PhoneWatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B68A1F06C5D176262DEC9CC /* PhoneWatchBridge.swift */; };
 		3B4FB3AA631D2BAAED2EE518 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7892BEAC8ED1D62405E332B1 /* LibraryView.swift */; };
 		3B7EC3191DF5ABB4658B6B5C /* JellyfinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331006AAF0FD5671A5686C45 /* JellyfinApp.swift */; };
@@ -25,8 +28,10 @@
 		4041DC6F9502CFDDEB68E1DC /* JellyfinClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01080A1228AB663B74A86C28 /* JellyfinClient.swift */; };
 		49A7E9F87172746533366508 /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C34DD3F9AFC9ECD749CB8D0 /* ItemDetailView.swift */; };
 		4A17E1A3F94EA42363CA07E8 /* PhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A145534406B903223F23788 /* PhoneApp.swift */; };
+		4A4D1B4E0401389E33CE59A6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C94B47FD383F3A0BD81C53A /* AppModel.swift */; };
 		4B9EC70DE4358EBC70ABCF54 /* LiveTVView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852E86731114E2A88A570E72 /* LiveTVView.swift */; };
 		4BFC6F45150196282C2A517B /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C301A6FBC499EB46426A6E8 /* SearchView.swift */; };
+		4DB0B601EABA9D17FC8694C1 /* TVComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 215C9EA9CDC5450656905C38 /* TVComponents.swift */; };
 		4DEB43504AA9DE4D16B9F18D /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C94B47FD383F3A0BD81C53A /* AppModel.swift */; };
 		4FC8F6304055D862440B224E /* PlaybackCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E958CF9C1AAA9A97AFAABAB /* PlaybackCenter.swift */; };
 		506AF1FF559E788933AB667F /* PlaybackCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E958CF9C1AAA9A97AFAABAB /* PlaybackCenter.swift */; };
@@ -38,41 +43,56 @@
 		653E52F19DE4B5AE5709A657 /* RemoteViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14400DAFC787BA7975F0042E /* RemoteViews.swift */; };
 		66E59EAC48BFCC1ACE37FE71 /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC38DCA4C43438B7D438080 /* DeviceProfile.swift */; };
 		67EE60D1990945331C640395 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB01AAB25090DBE7FFBC879D /* Keychain.swift */; };
+		68A208872A7267821329BAE5 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB01AAB25090DBE7FFBC879D /* Keychain.swift */; };
 		697D91537EEA8F3882DFA8ED /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC38DCA4C43438B7D438080 /* DeviceProfile.swift */; };
 		6E1305368A19AA9D035A4BDF /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949F308F9A54E05CD14E9F1F /* HomeView.swift */; };
 		6E1644DD64015A17774D846C /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC38DCA4C43438B7D438080 /* DeviceProfile.swift */; };
 		7143615E197B7AD841EB8C05 /* ServerAddressesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79FD6AF9C458BC2129D2F5E0 /* ServerAddressesView.swift */; };
 		7174A9B582C123BE7FD167F6 /* JellyfinWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B99EA0082B2CBC4850C97CA9 /* JellyfinWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		71AB341C91B90FD68266C4F7 /* PhoneRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A198CB69CBD60A46B00DB11 /* PhoneRoot.swift */; };
+		71AC2C1BEF409D76C2AE5E4D /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F40905A4F32CEB1F3B5983E /* TVApp.swift */; };
 		7470088954B73C13ACD34737 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC8982C045EC6B669A9341FE /* Assets.xcassets */; };
+		76D2B21194347754CC6A5795 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4AFA2C8138AC3A98A771590 /* Models.swift */; };
 		77D331DC8DF314359515C496 /* JellyfinClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01080A1228AB663B74A86C28 /* JellyfinClient.swift */; };
 		7900C43287B0A5BDBD19D87B /* Equalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F51E9921A5FD9B0C0A9455 /* Equalizer.swift */; };
 		7980C43A948A670585E1D2B7 /* JellyfinClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01080A1228AB663B74A86C28 /* JellyfinClient.swift */; };
+		7B964E78867A0566518933FA /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC38DCA4C43438B7D438080 /* DeviceProfile.swift */; };
+		7CE11CBAF5C15CBCF4428C2D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 415DB85930086CC5C321D06A /* Assets.xcassets */; };
 		840C4AADCE246FE03ACC2302 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6D4EE8820BD186A17BA0ED3F /* Assets.xcassets */; };
+		855ACFFB507B7F0B8148136F /* TVBrowse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D8FDC6C98844B283B61F72 /* TVBrowse.swift */; };
 		85E95E375EEB9FF13BB8E822 /* WatchPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E883E5C3C3C437CBE03459 /* WatchPlayer.swift */; };
+		863702AD821A9194CDB75509 /* WatchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */; };
 		86CA3F7BD7EB347BE3C63469 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69B75C7180B2D133C8D544EB /* Formatting.swift */; };
 		9027ED51C029C25B5E4FDCD5 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C94B47FD383F3A0BD81C53A /* AppModel.swift */; };
 		941D1760F2270465579EE334 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8084CB1A508E90AAD925467 /* HomeView.swift */; };
 		A2C139F09EC67E0F3F6F662D /* PlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522C874EFAD78CB74CA688A7 /* PlayerEngine.swift */; };
+		A384BF34F79EACA8FC4BDE78 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69B75C7180B2D133C8D544EB /* Formatting.swift */; };
 		A6F6BD7E61B89EC58A1FFE6E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4AFA2C8138AC3A98A771590 /* Models.swift */; };
 		AD5DF99C0717A6BB20034DB7 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28FC0A96E95C6CF4A99DA7F1 /* Components.swift */; };
 		B1A302DFAFB8613849900464 /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857FD3B21D7ED187386D952F /* ImageLoader.swift */; };
+		B3F5CBE7E09D48BA10ECB25C /* PlaybackCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E958CF9C1AAA9A97AFAABAB /* PlaybackCenter.swift */; };
 		B531404F48C439985814EC42 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69B75C7180B2D133C8D544EB /* Formatting.swift */; };
 		B5478757C980FB18F5E2D98B /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB01AAB25090DBE7FFBC879D /* Keychain.swift */; };
 		B5540F709F40DC70B2D87E3F /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857FD3B21D7ED187386D952F /* ImageLoader.swift */; };
+		B74804F12C8A0EE1EDF7B51E /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857FD3B21D7ED187386D952F /* ImageLoader.swift */; };
+		BB9363BFE3367C60B460A726 /* Equalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F51E9921A5FD9B0C0A9455 /* Equalizer.swift */; };
 		BD389B6F7309CA16B87DC3AB /* PhoneDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BBC7A8241C276EFD9C661C /* PhoneDetail.swift */; };
 		C59F7645B2D0D2071BF33BD7 /* WatchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */; };
 		CAC3853F310DB62BA5711D01 /* WatchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */; };
 		CC05A8084158FBA2CF96656B /* WatchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */; };
+		D6AEA352C02E423FC08E4DA0 /* HomeShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF981A9F820B55CD76DFE77 /* HomeShared.swift */; };
 		D9F209C90940DE932C9E2FCA /* MusicViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4173A98E0846B5D825A65C5B /* MusicViews.swift */; };
 		E58D92055432790ADF3B290D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9D11DD777590B4F4CDB551 /* RootView.swift */; };
 		E824703FCDB9A8056EED1450 /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A367C6F752C038DC16B12F1A /* Onboarding.swift */; };
 		E92143D9FD1E992E5B71E1ED /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A48B84BF2130E58967A1DA9C /* WatchModel.swift */; };
 		E95705B0B3AD7C9E62E41E4A /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4108C2FAD15124F7CAB627EC /* WatchApp.swift */; };
 		EE69044E2C779AFE63C19A4F /* HomeShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF981A9F820B55CD76DFE77 /* HomeShared.swift */; };
+		EFD8545C6033EA0AB0CC13E1 /* PlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522C874EFAD78CB74CA688A7 /* PlayerEngine.swift */; };
+		F27C00D27F78FD94761FDB74 /* TVPlayers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D8C2D3318FC1F0070658F8 /* TVPlayers.swift */; };
 		F764604A256502B93863A4B7 /* SignInViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDCB8EE2E8FB0158436A47FE /* SignInViews.swift */; };
 		F8C3DD9B3A8540444125CDC5 /* TrackInfoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F145FF40623CE4806673B4 /* TrackInfoPanel.swift */; };
 		FC549838BC112460851B58AE /* Equalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F51E9921A5FD9B0C0A9455 /* Equalizer.swift */; };
+		FCF4AF5D6952D195A908F0AA /* TVDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E048214D82D2A71D34469F3 /* TVDetail.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -101,6 +121,7 @@
 
 /* Begin PBXFileReference section */
 		01080A1228AB663B74A86C28 /* JellyfinClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinClient.swift; sourceTree = "<group>"; };
+		0675706878CF6365490B9C3F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0B06BD5CCF12C444DC1D5E84 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0FC38DCA4C43438B7D438080 /* DeviceProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceProfile.swift; sourceTree = "<group>"; };
 		0FE0B89D3F2FE6E7E9B35A96 /* JellyfinPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JellyfinPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -109,11 +130,13 @@
 		1B68A1F06C5D176262DEC9CC /* PhoneWatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWatchBridge.swift; sourceTree = "<group>"; };
 		1CA02D7E539DB6AED0BC88AC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		215C098F9D0C6C380FD8747C /* PhonePlayers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhonePlayers.swift; sourceTree = "<group>"; };
+		215C9EA9CDC5450656905C38 /* TVComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVComponents.swift; sourceTree = "<group>"; };
 		28FC0A96E95C6CF4A99DA7F1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		2C301A6FBC499EB46426A6E8 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		331006AAF0FD5671A5686C45 /* JellyfinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinApp.swift; sourceTree = "<group>"; };
 		3C34DD3F9AFC9ECD749CB8D0 /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
 		4108C2FAD15124F7CAB627EC /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
+		415DB85930086CC5C321D06A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4173A98E0846B5D825A65C5B /* MusicViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicViews.swift; sourceTree = "<group>"; };
 		4A145534406B903223F23788 /* PhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneApp.swift; sourceTree = "<group>"; };
 		4A198CB69CBD60A46B00DB11 /* PhoneRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneRoot.swift; sourceTree = "<group>"; };
@@ -121,10 +144,12 @@
 		56506E0074E7B6CD4E2E938C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5A9D11DD777590B4F4CDB551 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSetup.swift; sourceTree = "<group>"; };
+		5E048214D82D2A71D34469F3 /* TVDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVDetail.swift; sourceTree = "<group>"; };
 		6571BB9B49653AF7D8C82812 /* PhoneBrowse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneBrowse.swift; sourceTree = "<group>"; };
 		69B75C7180B2D133C8D544EB /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		6B1B34875C68ACDAA2A52DB0 /* MusicViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicViews.swift; sourceTree = "<group>"; };
 		6D4EE8820BD186A17BA0ED3F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6F40905A4F32CEB1F3B5983E /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		77BBC7A8241C276EFD9C661C /* PhoneDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneDetail.swift; sourceTree = "<group>"; };
 		7892BEAC8ED1D62405E332B1 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		79FD6AF9C458BC2129D2F5E0 /* ServerAddressesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddressesView.swift; sourceTree = "<group>"; };
@@ -137,13 +162,16 @@
 		9990466D5C18C992A6611352 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		99E883E5C3C3C437CBE03459 /* WatchPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPlayer.swift; sourceTree = "<group>"; };
 		A367C6F752C038DC16B12F1A /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		A3D8C2D3318FC1F0070658F8 /* TVPlayers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVPlayers.swift; sourceTree = "<group>"; };
 		A4500F35CB5EB09CEB1E247F /* Jellyfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Jellyfin.entitlements; sourceTree = "<group>"; };
 		A48B84BF2130E58967A1DA9C /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		AC41FCD64B08E6B5A9C02EE0 /* PlayerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerScreen.swift; sourceTree = "<group>"; };
 		B99EA0082B2CBC4850C97CA9 /* JellyfinWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JellyfinWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C24702FD5EC603F00090715A /* TVRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVRoot.swift; sourceTree = "<group>"; };
 		CAFB268E71E9B1C52F0A0B36 /* Jellyfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jellyfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D31530B9E48B7C7D5BEC368E /* WatchImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchImageLoader.swift; sourceTree = "<group>"; };
 		D4AFA2C8138AC3A98A771590 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D6D8FDC6C98844B283B61F72 /* TVBrowse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVBrowse.swift; sourceTree = "<group>"; };
 		D7F51E9921A5FD9B0C0A9455 /* Equalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Equalizer.swift; sourceTree = "<group>"; };
 		DC8982C045EC6B669A9341FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DDF981A9F820B55CD76DFE77 /* HomeShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeShared.swift; sourceTree = "<group>"; };
@@ -153,6 +181,7 @@
 		EDCB8EE2E8FB0158436A47FE /* SignInViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInViews.swift; sourceTree = "<group>"; };
 		F3156C844BF713E810CF6CA1 /* EqualizerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqualizerViews.swift; sourceTree = "<group>"; };
 		FB01AAB25090DBE7FFBC879D /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		FC66BBDC6DA74D31A263DE74 /* JellyfinTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JellyfinTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -175,6 +204,18 @@
 				FE575AEEA40AC2655FB9DB16 /* Views */,
 			);
 			path = JellyfinWatch;
+			sourceTree = "<group>";
+		};
+		2570DDD59543D17B9759336B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D6D8FDC6C98844B283B61F72 /* TVBrowse.swift */,
+				215C9EA9CDC5450656905C38 /* TVComponents.swift */,
+				5E048214D82D2A71D34469F3 /* TVDetail.swift */,
+				A3D8C2D3318FC1F0070658F8 /* TVPlayers.swift */,
+				C24702FD5EC603F00090715A /* TVRoot.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		25F4632D6F790F2ADE77F5B1 /* Home */ = {
@@ -255,6 +296,17 @@
 			path = Onboarding;
 			sourceTree = "<group>";
 		};
+		45C518E5111E0F28471543DE /* JellyfinTV */ = {
+			isa = PBXGroup;
+			children = (
+				0675706878CF6365490B9C3F /* Info.plist */,
+				6F40905A4F32CEB1F3B5983E /* TVApp.swift */,
+				99E861F5EC36169C7D91E533 /* Resources */,
+				2570DDD59543D17B9759336B /* Views */,
+			);
+			path = JellyfinTV;
+			sourceTree = "<group>";
+		};
 		4D812A53C7C18B6408B7378B /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -306,6 +358,7 @@
 			children = (
 				CAFB268E71E9B1C52F0A0B36 /* Jellyfin.app */,
 				0FE0B89D3F2FE6E7E9B35A96 /* JellyfinPhone.app */,
+				FC66BBDC6DA74D31A263DE74 /* JellyfinTV.app */,
 				B99EA0082B2CBC4850C97CA9 /* JellyfinWatch.app */,
 			);
 			name = Products;
@@ -316,6 +369,7 @@
 			children = (
 				2E4713940C1E3988B74377CF /* Jellyfin */,
 				2F9429C808C2FFF4B8A808E4 /* JellyfinPhone */,
+				45C518E5111E0F28471543DE /* JellyfinTV */,
 				1BDEAB74C178B6B5FA590284 /* JellyfinWatch */,
 				8B3F6E993023DC22EB0874C0 /* Products */,
 			);
@@ -327,6 +381,14 @@
 				1AFF39C7516EAD975DFBE51E /* VideoPlayerOverlay.swift */,
 			);
 			path = Player;
+			sourceTree = "<group>";
+		};
+		99E861F5EC36169C7D91E533 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				415DB85930086CC5C321D06A /* Assets.xcassets */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		9FFA68294902A57E8246CC48 /* Components */ = {
@@ -472,6 +534,24 @@
 			productReference = B99EA0082B2CBC4850C97CA9 /* JellyfinWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E558A5CED7533637EEF9EFA9 /* JellyfinTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6DD8D34AD5B405F07B20C957 /* Build configuration list for PBXNativeTarget "JellyfinTV" */;
+			buildPhases = (
+				D165FB02BB92AFF5754B1E36 /* Sources */,
+				61AEE305EAA1C9A6C1C94B89 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JellyfinTV;
+			packageProductDependencies = (
+			);
+			productName = JellyfinTV;
+			productReference = FC66BBDC6DA74D31A263DE74 /* JellyfinTV.app */;
+			productType = "com.apple.product-type.application";
+		};
 		E6524DA99A9159427492DA8E /* Jellyfin */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8C39BA4DD97885BA5CA3CBD0 /* Build configuration list for PBXNativeTarget "Jellyfin" */;
@@ -507,6 +587,10 @@
 						DevelopmentTeam = UR6CFN23ZD;
 						ProvisioningStyle = Automatic;
 					};
+					E558A5CED7533637EEF9EFA9 = {
+						DevelopmentTeam = UR6CFN23ZD;
+						ProvisioningStyle = Automatic;
+					};
 					E6524DA99A9159427492DA8E = {
 						DevelopmentTeam = UR6CFN23ZD;
 						ProvisioningStyle = Manual;
@@ -529,6 +613,7 @@
 			targets = (
 				E6524DA99A9159427492DA8E /* Jellyfin */,
 				2E9558C25AFA6778329EAB1D /* JellyfinPhone */,
+				E558A5CED7533637EEF9EFA9 /* JellyfinTV */,
 				514CADC5570804F30570B2AA /* JellyfinWatch */,
 			);
 		};
@@ -540,6 +625,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				7470088954B73C13ACD34737 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		61AEE305EAA1C9A6C1C94B89 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CE11CBAF5C15CBCF4428C2D /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -585,6 +678,32 @@
 				4FC8F6304055D862440B224E /* PlaybackCenter.swift in Sources */,
 				0457DB2BA81A7A446B787CCA /* PlayerEngine.swift in Sources */,
 				CC05A8084158FBA2CF96656B /* WatchSetup.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D165FB02BB92AFF5754B1E36 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A4D1B4E0401389E33CE59A6 /* AppModel.swift in Sources */,
+				2BA6E75E373BC460F70E5238 /* Components.swift in Sources */,
+				7B964E78867A0566518933FA /* DeviceProfile.swift in Sources */,
+				BB9363BFE3367C60B460A726 /* Equalizer.swift in Sources */,
+				A384BF34F79EACA8FC4BDE78 /* Formatting.swift in Sources */,
+				D6AEA352C02E423FC08E4DA0 /* HomeShared.swift in Sources */,
+				B74804F12C8A0EE1EDF7B51E /* ImageLoader.swift in Sources */,
+				28AB5FA437FD4BC0A77FD9C6 /* JellyfinClient.swift in Sources */,
+				68A208872A7267821329BAE5 /* Keychain.swift in Sources */,
+				76D2B21194347754CC6A5795 /* Models.swift in Sources */,
+				B3F5CBE7E09D48BA10ECB25C /* PlaybackCenter.swift in Sources */,
+				EFD8545C6033EA0AB0CC13E1 /* PlayerEngine.swift in Sources */,
+				71AC2C1BEF409D76C2AE5E4D /* TVApp.swift in Sources */,
+				855ACFFB507B7F0B8148136F /* TVBrowse.swift in Sources */,
+				4DB0B601EABA9D17FC8694C1 /* TVComponents.swift in Sources */,
+				FCF4AF5D6952D195A908F0AA /* TVDetail.swift in Sources */,
+				F27C00D27F78FD94761FDB74 /* TVPlayers.swift in Sources */,
+				3AB12D75EA5F04C7057C2711 /* TVRoot.swift in Sources */,
+				863702AD821A9194CDB75509 /* WatchSetup.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -800,6 +919,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
@@ -863,6 +983,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
@@ -887,6 +1008,48 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
+		};
+		95ACE83F84DDA536F071AE6D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = JellyfinTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.kamesh.jellyfin.tv;
+				PRODUCT_NAME = Jellyfin;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		B1B18AFF4785A656DE323EEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = JellyfinTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.kamesh.jellyfin.tv;
+				PRODUCT_NAME = Jellyfin;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
 		};
 		DC758F5BC15303A7E275BE88 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -933,6 +1096,15 @@
 			buildConfigurations = (
 				3950572D77AADFFA24DC62EA /* Debug */,
 				3E314EA8491D72817B25FADE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6DD8D34AD5B405F07B20C957 /* Build configuration list for PBXNativeTarget "JellyfinTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1B18AFF4785A656DE323EEA /* Debug */,
+				95ACE83F84DDA536F071AE6D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -31,6 +31,9 @@ final class JellyfinClient: @unchecked Sendable {
     #elseif os(iOS)
     static let clientName = "Jellyfin for iPhone"
     static let deviceName = "iPhone"   // iOS no longer exposes the user-assigned device name
+    #elseif os(tvOS)
+    static let clientName = "Jellyfin for Apple TV"
+    static let deviceName = "Apple TV"
     #else
     static let clientName = "Jellyfin for Mac"
     static let deviceName = Host.current().localizedName ?? "Mac"

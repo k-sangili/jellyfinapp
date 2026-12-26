@@ -1,10 +1,10 @@
 # Jellyfin for Apple Platforms
 
-A native SwiftUI client for [Jellyfin](https://jellyfin.org) on **macOS**, **iPhone** and **Apple Watch**.
+A native SwiftUI client for [Jellyfin](https://jellyfin.org) on **macOS**, **iPhone**, **Apple TV** and **Apple Watch**.
 It's built with the Liquid Glass design language and talks directly to the Jellyfin 10.9+ REST API.
 There are no web views and no third-party dependencies.
 
-![Platforms](https://img.shields.io/badge/platforms-macOS%2026%20%7C%20iOS%2026.1%20%7C%20watchOS%2010-blue)
+![Platforms](https://img.shields.io/badge/platforms-macOS%2026%20%7C%20iOS%2026.1%20%7C%20tvOS%2026%20%7C%20watchOS%2010-blue)
 ![Swift](https://img.shields.io/badge/Swift-5-orange)
 ![UI](https://img.shields.io/badge/UI-SwiftUI-purple)
 
@@ -37,6 +37,12 @@ It's a native SwiftUI app that talks directly to the Jellyfin REST API, with no 
 | Home | Library | Now Playing |
 |---|---|---|
 | <img src="docs/screenshots/ios-home.png" width="260" alt="iPhone home"> | <img src="docs/screenshots/ios-library.png" width="260" alt="iPhone library"> | <img src="docs/screenshots/ios-music.png" width="260" alt="iPhone now playing"> |
+
+### Apple TV
+
+| Home | Library | Now Playing |
+|---|---|---|
+| ![Apple TV home](docs/screenshots/tv-home.png) | ![Apple TV library](docs/screenshots/tv-library.png) | ![Apple TV now playing](docs/screenshots/tv-music.png) |
 
 <sub>Media shown comes from the public [Jellyfin demo server](https://demo.jellyfin.org/stable) (public-domain films and promo music). The Live TV screenshot comes from a home HDHomeRun setup.</sub>
 
@@ -79,6 +85,12 @@ The screens in `JellyfinPhone/Views` are designed for iPhone: tab bar (Home, Lib
 the AVKit video player (PiP, AirPlay, Up Next, channel surfing), mini player + Now Playing, and Settings (server addresses, remote quality, EQ).
 The iPhone app also hosts the watch app and signs the watch in for you (see below).
 
+### Apple TV (`JellyfinTV` target · tvOS 26+)
+Home, Library, Live TV, Search, Settings and music with Now Playing, laid out for the Siri Remote. Video uses the system player.
+- Sign in with **Quick Connect** or username + password
+- Hold the select button on a card for actions (favorite, watched, queue); Play/Pause on a card starts it
+- Live TV: change channel from the player's control bar. The tuner is released when you leave the app
+
 ### Apple Watch (`JellyfinWatch` target · watchOS 10+)
 An independent music app that runs without the phone once installed.
 - Sign in with **Quick Connect** (approve the code on the Mac, phone or web app) or username + password. The iPhone app can send its server addresses and approve the code automatically; the watch gets its own token
@@ -113,6 +125,12 @@ xcrun devicectl device install app --device <iPhone UDID> build/Build/Products/D
 ```
 Then, for the watch: iPhone **Watch** app ▸ My Watch ▸ Available Apps ▸ Install.
 
+**Apple TV** (pair it first in Xcode ▸ Devices, with Developer Mode on)
+```bash
+xcodebuild -scheme JellyfinTV -destination 'id=<Apple TV UDID>' -derivedDataPath build -allowProvisioningUpdates build
+xcrun devicectl device install app --device <Apple TV UDID> build/Build/Products/Debug-appletvos/Jellyfin.app
+```
+
 > Signing: set your own team in `project.yml` (`DEVELOPMENT_TEAM`) or in Xcode's *Signing & Capabilities*.
 
 ## Development
@@ -122,11 +140,12 @@ Debug builds accept environment variables for a throwaway session (nothing is sa
 | Variable | Effect |
 |---|---|
 | `JF_SERVER`, `JF_USER`, `JF_PASS` | Sign in to this server for this launch only |
-| `JF_AUTOPLAY=<itemId>` | Play an item on launch |
+| `JF_AUTOPLAY=<itemId>` | Play an item on launch; add `JF_START=<seconds>` to start partway in |
 | `JF_SHUFFLE=<musicLibraryId>` | Shuffle a music library; add `JF_NOWPLAYING=1` to open the player |
 | `JF_MUTE=1` | Start the music player muted |
 | `JF_LIVETV=1\|guide\|play` | Mac: open Live TV (Guide tab / tune the first channel). iPhone: `play` tunes the first channel |
-| `JF_TAB=home\|library\|livetv\|settings\|search` | iPhone: open that tab on launch |
+| `JF_TAB=home\|library\|livetv\|settings\|search` | iPhone, Apple TV: open that tab on launch |
+| `JF_ITEM=<itemId>` | Apple TV: open that item's page on launch |
 
 ```bash
 # macOS, against the public demo server
@@ -159,15 +178,17 @@ log stream --predicate 'subsystem == "com.kamesh.jellyfin"' --info
 ## Project layout
 
 ```
-Jellyfin/                 macOS app + code shared with iPhone/watch
+Jellyfin/                 macOS app + code shared with iPhone/TV/watch
   App/                    AppModel (session, server addresses, network monitor)
   Networking/             JellyfinClient (REST API), models, AVPlayer device profile
   Playback/               PlayerEngine (AVPlayer + queue + reporting), PlaybackCenter, Equalizer
   Support/                Keychain, formatting, image loading
   Views/                  Onboarding, Main (sidebar), Home, Library, Detail, Search, Music, LiveTV, Player
 JellyfinPhone/            iPhone screens, watch bridge (sign-in hand-off)
+JellyfinTV/               Apple TV screens
 JellyfinWatch/            watchOS app: sign-in, music, remote control, player
 scripts/make_icon.swift   Renders the jellyfish app icon
+scripts/make_tv_icons.swift  Builds the layered tvOS icon and Top Shelf images
 docs/screenshots/         README images
 project.yml               XcodeGen spec (source of truth for the Xcode project)
 ```

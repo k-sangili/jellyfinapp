@@ -5,6 +5,7 @@ options:
     macOS: "26.0"
     iOS: "17.0"
     watchOS: "10.0"
+    tvOS: "26.0"
   createIntermediateGroups: true
 settings:
   base:
@@ -111,3 +112,36 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  JellyfinTV:
+    type: application
+    platform: tvOS
+    deploymentTarget: "26.0"
+    sources:
+      - JellyfinTV
+      - Jellyfin/App/AppModel.swift
+      - Jellyfin/Networking
+      - Jellyfin/Playback
+      - Jellyfin/Support
+      - Jellyfin/Views/Components/Components.swift
+      - Jellyfin/Views/Home/HomeShared.swift
+    info:
+      path: JellyfinTV/Info.plist
+      properties:
+        CFBundleDisplayName: Jellyfin
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]
+        NSLocalNetworkUsageDescription: Jellyfin connects to media servers on your local network.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsArbitraryLoadsForMedia: true
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.jellyfin.tv
+        PRODUCT_NAME: Jellyfin
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        ENABLE_HARDENED_RUNTIME: NO
+        TARGETED_DEVICE_FAMILY: "3"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

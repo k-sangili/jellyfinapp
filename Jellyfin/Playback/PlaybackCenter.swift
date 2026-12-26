@@ -14,6 +14,7 @@ final class PlaybackCenter {
     private weak var app: AppModel?
     private var artworkTask: Task<Void, Never>?
     private var artworkItemId: String?
+    private var lastRemotePress = Date.distantPast
 
     init() {
         music.onStateChange = { [weak self] in self?.updateNowPlaying() }
@@ -106,16 +107,40 @@ final class PlaybackCenter {
 
     // MARK: Now Playing
 
+    /// The engine media keys act on. On Apple TV the system player handles the remote itself
+    /// while a video is up, so music paused in the background must not react as well.
+    private var remoteTarget: PlayerEngine? {
+        #if os(tvOS)
+        return video.isActive ? nil : music
+        #else
+        return music
+        #endif
+    }
+
+    /// On Apple TV one press of the remote's Play/Pause button can arrive twice: from the
+    /// focused view and from the system command center. Only the first one counts, or the
+    /// second would undo it.
+    func remotePlayPause(_ action: @MainActor (PlayerEngine) -> Void = { $0.togglePlayPause() }) {
+        guard let target = remoteTarget else { return }
+        #if os(tvOS)
+        let now = Date()
+        guard now.timeIntervalSince(lastRemotePress) > 0.3 else { return }
+        playbackLog.info("remote play/pause, was playing=\(target.isPlaying)")
+        lastRemotePress = now
+        #endif
+        action(target)
+    }
+
     private func installRemoteCommands() {
         let c = MPRemoteCommandCenter.shared()
-        c.playCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.music.player.play() }; return .success }
-        c.pauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.music.pause() }; return .success }
-        c.togglePlayPauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.music.togglePlayPause() }; return .success }
-        c.nextTrackCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.music.next() }; return .success }
-        c.previousTrackCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.music.previous() }; return .success }
+        c.playCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remotePlayPause { $0.player.play() } }; return .success }
+        c.pauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remotePlayPause { $0.pause() } }; return .success }
+        c.togglePlayPauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remotePlayPause { $0.togglePlayPause() } }; return .success }
+        c.nextTrackCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remoteTarget?.next() }; return .success }
+        c.previousTrackCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remoteTarget?.previous() }; return .success }
         c.changePlaybackPositionCommand.addTarget { [weak self] e in
             guard let e = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-            MainActor.assumeIsolated { self?.music.seek(to: e.positionTime) }
+            MainActor.assumeIsolated { self?.remoteTarget?.seek(to: e.positionTime) }
             return .success
         }
     }
