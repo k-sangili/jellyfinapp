@@ -65,6 +65,7 @@ It's a native SwiftUI app that talks directly to the Jellyfin REST API, with no 
 ### Live TV (e.g. HDHomeRun)
 - **On Now** channel grid and a 6-hour **Guide** timeline (Mac); a channel list with what's airing (iPhone)
 - Channel up/down in the player (⌘↑ / ⌘↓ on the Mac, chevrons on iPhone). It wraps around the list you tuned from, so with *Favorites only* on you surf just your favorites
+- **TV Guide Source:** add an XMLTV feed (`.xml` or `.xml.gz`, by link or server file path) from any of the apps. The server imports it, so every Jellyfin client gets the listings. The app checks that the feed loads, shows which channels matched and lets you match the rest by hand. Needs an administrator account
 - Favorite channels, plus search by channel name, number or show
 - Live streams are always requested as HLS (tuners send MPEG-TS, which AVPlayer can't play), and the tuner is released on stop, channel change or quit
 
@@ -80,6 +81,7 @@ The full experience: sidebar navigation, all the features above, and keyboard sh
 Manage server addresses from the account menu (bottom of the sidebar) ▸ **Server Addresses…**
 
 ### iPhone (`JellyfinPhone` target · iOS 26.1+)
+Installed as **Lumijelly**, as is its watch app.
 It shares the Mac app's session/server-address logic, playback engines, equalizer and card components.
 The screens in `JellyfinPhone/Views` are designed for iPhone: tab bar (Home, Library, Live TV, Settings, Search), library grids, detail pages,
 the AVKit video player (PiP, AirPlay, Up Next, channel surfing), mini player + Now Playing, and Settings (server addresses, remote quality, EQ).
@@ -102,7 +104,7 @@ An independent music app that runs without the phone once installed.
 - Xcode 26 or later
 - A Jellyfin server, 10.9 or newer
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen), only needed if you change `project.yml`
-- For Live TV: a tuner configured in the Jellyfin Dashboard ▸ Live TV. The guide needs a TV guide data provider (XMLTV or Schedules Direct); without one, channels still play and the apps say that guide data is missing
+- For Live TV: a tuner configured in the Jellyfin Dashboard ▸ Live TV. The guide needs a TV guide data provider: add XMLTV in the app (see below) or Schedules Direct in the Dashboard. Without one, channels still play and the apps say that guide data is missing
 
 ## Build & run
 
@@ -121,7 +123,7 @@ open build/Build/Products/Debug/Jellyfin.app
 ```bash
 xcrun devicectl list devices                                   # find your iPhone's identifier
 xcodebuild -scheme JellyfinPhone -destination 'id=<iPhone UDID>' -derivedDataPath build -allowProvisioningUpdates build
-xcrun devicectl device install app --device <iPhone UDID> build/Build/Products/Debug-iphoneos/Jellyfin.app
+xcrun devicectl device install app --device <iPhone UDID> build/Build/Products/Debug-iphoneos/Lumijelly.app
 ```
 Then, for the watch: iPhone **Watch** app ▸ My Watch ▸ Available Apps ▸ Install.
 
@@ -143,8 +145,9 @@ Debug builds accept environment variables for a throwaway session (nothing is sa
 | `JF_AUTOPLAY=<itemId>` | Play an item on launch; add `JF_START=<seconds>` to start partway in |
 | `JF_SHUFFLE=<musicLibraryId>` | Shuffle a music library; add `JF_NOWPLAYING=1` to open the player |
 | `JF_MUTE=1` | Start the music player muted |
-| `JF_LIVETV=1\|guide\|play` | Mac: open Live TV (Guide tab / tune the first channel). iPhone: `play` tunes the first channel |
+| `JF_LIVETV=1\|guide\|play\|setup` | Mac: open Live TV (Guide tab / tune the first channel / guide source sheet). iPhone: `play` tunes the first channel |
 | `JF_TAB=home\|library\|livetv\|settings\|search` | iPhone, Apple TV: open that tab on launch |
+| `JF_GUIDE_SETUP=1` | iPhone, Apple TV: with `JF_TAB=settings`, open TV Guide Source on launch |
 | `JF_ITEM=<itemId>` | Apple TV: open that item's page on launch |
 
 ```bash
@@ -153,12 +156,12 @@ open -n --env JF_SERVER=https://demo.jellyfin.org/stable --env JF_USER=demo buil
 
 # iPhone simulator
 SIMCTL_CHILD_JF_SERVER=https://demo.jellyfin.org/stable SIMCTL_CHILD_JF_USER=demo SIMCTL_CHILD_JF_TAB=library \
-  xcrun simctl launch booted com.kamesh.jellyfin.phone
+  xcrun simctl launch booted com.kamesh.lumijelly
 
 # Apple Watch simulator
 xcodebuild -scheme JellyfinWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (42mm)' -derivedDataPath build build
 SIMCTL_CHILD_JF_SERVER=https://demo.jellyfin.org/stable SIMCTL_CHILD_JF_USER=demo SIMCTL_CHILD_JF_SHUFFLE=1 \
-  xcrun simctl launch booted com.kamesh.jellyfin.phone.watchkitapp
+  xcrun simctl launch booted com.kamesh.lumijelly.watchkitapp
 ```
 
 Playback diagnostics (stream URLs, HLS errors, tuner open/close):
@@ -166,11 +169,30 @@ Playback diagnostics (stream URLs, HLS errors, tuner open/close):
 log stream --predicate 'subsystem == "com.kamesh.jellyfin"' --info
 ```
 
+## Free HDHomeRun guide, updated daily
+
+SiliconDust gives HDHomeRun owners 3 days of listings without an account (14 with a paid DVR guide subscription). The access code changes daily, so a fixed link stops working.
+`scripts/update_guide.sh` reads the current code from your tuner and saves the listings to a file. It needs only a shell and `curl`. Run it on the Jellyfin server, or anywhere that can write to a folder the server can read:
+
+```bash
+scripts/update_guide.sh /path/to/guide.xml 192.168.1.50      # your tuner's IP; default hdhomerun.local
+```
+
+Schedule it with `crontab -e` (daily, at a random time between 3 and 7 am, as SiliconDust asks):
+
+```
+0 3 * * * /path/to/update_guide.sh --delay 14400 /path/to/guide.xml 192.168.1.50
+```
+
+Then add `/path/to/guide.xml` once under **TV Guide Source** in the app. In Docker, use the path as seen inside the container. If a download fails, the previous guide stays in place.
+
 ## Troubleshooting Live TV
 
 | Symptom | Cause / fix |
 |---|---|
-| "No TV guide data" | The server has no guide provider. Dashboard ▸ Live TV ▸ add XMLTV or Schedules Direct, then refresh the guide |
+| "No TV guide data" | The server has no guide provider. Add an XMLTV source: on the Mac, account menu ▸ **TV Guide Source…**; on iPhone and Apple TV, Settings ▸ **TV Guide Source** |
+| Some channels have no listings | The feed names them differently. Select the channel marked *No match* under TV Guide Source and choose its listings |
+| An XMLTV link is refused | The *server* must be able to open it, and compressed feeds must end in `.gz` |
 | "No Channels" | No tuner is configured or it's unreachable. Check Dashboard ▸ Live TV ▸ Tuner Devices |
 | Tuning takes a few seconds | Expected: the server opens the tuner and waits for two HLS segments before playback starts, which avoids stalls at the live edge |
 | "All tuners in use" | Another client holds the tuner. The apps release it on stop, channel change and quit; a tuner held by a crashed client frees up when the server times it out |
@@ -187,6 +209,7 @@ Jellyfin/                 macOS app + code shared with iPhone/TV/watch
 JellyfinPhone/            iPhone screens, watch bridge (sign-in hand-off)
 JellyfinTV/               Apple TV screens
 JellyfinWatch/            watchOS app: sign-in, music, remote control, player
+scripts/update_guide.sh   Downloads HDHomeRun listings as an XMLTV file
 scripts/make_icon.swift   Renders the jellyfish app icon
 scripts/make_tv_icons.swift  Builds the layered tvOS icon and Top Shelf images
 docs/screenshots/         README images

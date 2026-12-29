@@ -326,6 +326,8 @@ struct TVLiveView: View {
     /// What's on screen is also the channel up/down ring in the player.
     private var shown: [BaseItem] { favoritesOnly ? channels.filter { $0.userData?.isFavorite == true } : channels }
 
+    private var noGuide: Bool { loaded && !channels.isEmpty && channels.allSatisfy { $0.currentProgram == nil } }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 40) {
@@ -335,6 +337,10 @@ struct TVLiveView: View {
                     Button(favoritesOnly ? "Favorites" : "All Channels", systemImage: favoritesOnly ? "heart.fill" : "list.bullet") { favoritesOnly.toggle() }
                 }
                 .focusSection()
+                if noGuide {
+                    Label("No TV guide data. Add an XMLTV source under Settings, TV Guide Source.", systemImage: "calendar.badge.exclamationmark")
+                        .font(.system(size: 23)).foregroundStyle(.secondary)
+                }
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(410), spacing: 40, alignment: .top), count: 4), alignment: .leading, spacing: 40) {
                     ForEach(Array(shown.enumerated()), id: \.element.id) { i, ch in
                         Button { app.playback.playChannel(shown, startAt: i) } label: { card(ch) }

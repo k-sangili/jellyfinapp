@@ -227,6 +227,14 @@ struct TVSettingsView: View {
     @State private var newAddress = ""
     @State private var adding = false
     @State private var addError: String?
+    /// Debug builds: JF_GUIDE_SETUP=1 with JF_TAB=settings opens the guide source screen on launch.
+    @State private var showGuideSource: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["JF_GUIDE_SETUP"] != nil
+        #else
+        return false
+        #endif
+    }()
     @AppStorage("jf.remoteBitrate") private var remoteBitrate = 20_000_000
 
     private static let qualities: [(name: String, bitrate: Int)] = [
@@ -272,6 +280,9 @@ struct TVSettingsView: View {
                     LabeledContent("Max quality", value: Self.qualities.first { $0.bitrate == remoteBitrate }?.name ?? "Custom")
                 }
             }
+            Section("Live TV") {
+                Button("TV Guide Source") { showGuideSource = true }
+            }
             Section {
                 Toggle("Equalizer", isOn: Binding(get: { eq.enabled }, set: { eq.enabled = $0 }))
                 Menu {
@@ -286,6 +297,7 @@ struct TVSettingsView: View {
             } header: { Text("Music") } footer: { Text("Applies to music that plays directly; tracks the server transcodes play unequalized.") }
         }
         .frame(maxWidth: 1200)
+        .fullScreenCover(isPresented: $showGuideSource) { GuideSourceSheet().environment(app) }
     }
 
     private func add() async {

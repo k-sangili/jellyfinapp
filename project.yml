@@ -56,10 +56,11 @@ targets:
     info:
       path: JellyfinWatch/Info.plist
       properties:
-        CFBundleDisplayName: Jellyfin
+        CFBundleDisplayName: Lumijelly
+        ITSAppUsesNonExemptEncryption: false
         WKApplication: true
         WKRunsIndependentlyOfCompanionApp: true
-        WKCompanionAppBundleIdentifier: com.kamesh.jellyfin.phone
+        WKCompanionAppBundleIdentifier: com.kamesh.lumijelly
         UIBackgroundModes: [audio]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
@@ -67,8 +68,8 @@ targets:
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.jellyfin.phone.watchkitapp
-        PRODUCT_NAME: Jellyfin
+        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.lumijelly.watchkitapp
+        PRODUCT_NAME: Lumijelly
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
         ENABLE_HARDENED_RUNTIME: NO
@@ -88,24 +89,27 @@ targets:
       - Jellyfin/Support
       - Jellyfin/Views/Components/Components.swift
       - Jellyfin/Views/Home/HomeShared.swift
+      - Jellyfin/Views/LiveTV/GuideSetupModel.swift
+      - Jellyfin/Views/LiveTV/GuideSourceView.swift
     dependencies:
       - target: JellyfinWatch
     info:
       path: JellyfinPhone/Info.plist
       properties:
-        CFBundleDisplayName: Jellyfin
+        CFBundleDisplayName: Lumijelly
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSLocalNetworkUsageDescription: Jellyfin connects to media servers on your local network.
+        NSLocalNetworkUsageDescription: Lumijelly connects to media servers on your local network.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
           NSAllowsArbitraryLoadsForMedia: true
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.jellyfin.phone
-        PRODUCT_NAME: Jellyfin
+        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.lumijelly
+        PRODUCT_NAME: Lumijelly
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
         ENABLE_HARDENED_RUNTIME: NO
@@ -124,6 +128,8 @@ targets:
       - Jellyfin/Support
       - Jellyfin/Views/Components/Components.swift
       - Jellyfin/Views/Home/HomeShared.swift
+      - Jellyfin/Views/LiveTV/GuideSetupModel.swift
+      - Jellyfin/Views/LiveTV/GuideSourceView.swift
     info:
       path: JellyfinTV/Info.plist
       properties:

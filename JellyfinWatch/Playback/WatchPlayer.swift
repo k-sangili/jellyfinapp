@@ -3,7 +3,7 @@ import MediaPlayer
 import SwiftUI
 import os
 
-private let log = Logger(subsystem: "com.kamesh.jellyfin.watch", category: "playback")
+private let log = Logger(subsystem: "com.kamesh.lumijelly.watch", category: "playback")
 
 /// Music playback on the watch: one AVPlayer, a queue, a long-form audio session
 /// (routes to Bluetooth headphones), Now Playing integration and server reporting.

@@ -255,9 +255,10 @@ struct PhoneLiveTVView: View {
                 if noGuide && !favoritesOnly && query.isEmpty {
                     Section {
                         Label {
-                            Text("No TV guide data. Channels play fine; add a guide provider (XMLTV or Schedules Direct) under Live TV in the Jellyfin Dashboard to see what's on.")
+                            Text("No TV guide data. Channels play fine; add an XMLTV guide source to see what's on.")
                                 .font(.footnote).foregroundStyle(.secondary)
                         } icon: { Image(systemName: "calendar.badge.exclamationmark").foregroundStyle(.orange) }
+                        NavigationLink("Set Up Guide") { GuideSourceView() }
                     }
                 }
                 ForEach(shown) { ch in row(ch, now: ctx.date) }

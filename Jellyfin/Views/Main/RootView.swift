@@ -105,6 +105,7 @@ struct Sidebar: View {
     @Environment(AppModel.self) private var app
     @Binding var selection: SidebarItem?
     @State private var showAddresses = false
+    @State private var showGuideSource = false
 
     var body: some View {
         List(selection: $selection) {
@@ -123,6 +124,7 @@ struct Sidebar: View {
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) { userFooter }
         .sheet(isPresented: $showAddresses) { ServerAddressesView() }
+        .sheet(isPresented: $showGuideSource) { GuideSourceSheet() }
         .task { if app.libraries.isEmpty { await app.reloadLibraries() } }
     }
 
@@ -132,6 +134,9 @@ struct Sidebar: View {
             Divider()
             Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { app.signOut() }
             Button("Server Addresses…", systemImage: "point.3.connected.trianglepath.dotted") { showAddresses = true }
+            if app.libraries.contains(where: { $0.collectionType == "livetv" }) {
+                Button("TV Guide Source…", systemImage: "calendar") { showGuideSource = true }
+            }
             Button("Change Server…", systemImage: "server.rack") { app.changeServer() }
         } label: {
             HStack(spacing: 10) {

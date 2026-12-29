@@ -19,7 +19,7 @@ struct DeviceProfile: Encodable {
 
     static let maxBitrate = 120_000_000
 
-    var name = "Jellyfin for Mac"
+    var name = JellyfinClient.clientName
     var maxStreamingBitrate = maxBitrate
     var maxStaticBitrate = maxBitrate
     var musicStreamingTranscodingBitrate = 384_000
@@ -39,7 +39,7 @@ struct DeviceProfile: Encodable {
     /// Apple Watch: audio only, small bitrate. MP3/AAC play as-is; anything else
     /// (FLAC, ALAC, Opus...) is transcoded to 256 kbps AAC over HLS.
     static let watch = DeviceProfile(
-        name: "Jellyfin for Apple Watch",
+        name: JellyfinClient.clientName,
         maxStreamingBitrate: 400_000,
         maxStaticBitrate: 400_000,
         musicStreamingTranscodingBitrate: 256_000,

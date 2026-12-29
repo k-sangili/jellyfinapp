@@ -75,8 +75,10 @@ struct PhoneDetailView: View {
             .padding(.top, 110)
         } else {
             ZStack(alignment: .bottomLeading) {
-                RemoteImage(it.backdropURL(app.client, width: 1200) ?? it.posterURL(app.client, width: 800))
-                    .frame(height: 330).frame(maxWidth: .infinity).clipped()
+                // An overlay, so a wide backdrop can't stretch the page past the screen.
+                Color.clear.frame(height: 330)
+                    .overlay { RemoteImage(it.backdropURL(app.client, width: 1200) ?? it.posterURL(app.client, width: 800)) }
+                    .clipped()
                 LinearGradient(colors: [.clear, Theme.background], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 6) {
                     if let logo = it.logoURL(app.client) {

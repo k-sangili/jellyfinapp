@@ -26,10 +26,10 @@ final class JellyfinClient: @unchecked Sendable {
     private(set) var userId: String?
 
     #if os(watchOS)
-    static let clientName = "Jellyfin for Apple Watch"
+    static let clientName = "Lumijelly for Apple Watch"
     static let deviceName = WKInterfaceDevice.current().name
     #elseif os(iOS)
-    static let clientName = "Jellyfin for iPhone"
+    static let clientName = "Lumijelly for iPhone"
     static let deviceName = "iPhone"   // iOS no longer exposes the user-assigned device name
     #elseif os(tvOS)
     static let clientName = "Jellyfin for Apple TV"
@@ -149,8 +149,10 @@ final class JellyfinClient: @unchecked Sendable {
         return comps.url!
     }
 
-    private func request(_ method: String, _ path: String, query: [String: String?] = [:], body: Data? = nil) async throws -> Data {
+    private func request(_ method: String, _ path: String, query: [String: String?] = [:], body: Data? = nil,
+                         timeout: TimeInterval? = nil) async throws -> Data {
         var req = URLRequest(url: url(path, query: query))
+        if let timeout { req.timeoutInterval = timeout }
         req.httpMethod = method
         req.setValue(authorizationHeader, forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -169,8 +171,8 @@ final class JellyfinClient: @unchecked Sendable {
         }
     }
 
-    private func get<T: Decodable>(_ path: String, query: [String: String?] = [:]) async throws -> T {
-        let data = try await request("GET", path, query: query)
+    private func get<T: Decodable>(_ path: String, query: [String: String?] = [:], timeout: TimeInterval? = nil) async throws -> T {
+        let data = try await request("GET", path, query: query, timeout: timeout)
         do { return try Self.decoder.decode(T.self, from: data) }
         catch { throw JellyfinError.decoding(error) }
     }
@@ -483,6 +485,54 @@ final class JellyfinClient: @unchecked Sendable {
         struct Info: Decodable { var isEnabled: Bool?; var services: [Service]? }
         guard let i: Info = try? await get("LiveTv/Info", query: [:]) else { return nil }
         return (i.isEnabled ?? false, (i.services ?? []).map { "\($0.name ?? "Tuner"): \($0.status ?? "?")" })
+    }
+
+    // MARK: TV guide sources (administrators only)
+
+    func isAdministrator() async throws -> Bool {
+        struct Me: Decodable { struct Policy: Decodable { var isAdministrator: Bool? }; var policy: Policy? }
+        let me: Me = try await get("Users/Me")
+        return me.policy?.isAdministrator ?? false
+    }
+
+    func guideSources() async throws -> [GuideSource] {
+        struct Config: Decodable { var listingProviders: [GuideSource]? }
+        let c: Config = try await get("System/Configuration/livetv")
+        return c.listingProviders ?? []
+    }
+
+    /// Registers an XMLTV feed (http(s) URL or a file path on the server) and queues a guide refresh.
+    /// The server checks that a file exists but not that a URL works; read `guideMatches` to verify it.
+    func addXMLTVSource(path: String) async throws -> GuideSource {
+        struct Body: Encodable { let type = "xmltv"; let path: String; let enableAllTuners = true }
+        return try await send("POST", "LiveTv/ListingProviders", query: ["validateListings": "true"], body: Body(path: path))
+    }
+
+    func removeGuideSource(_ id: String) async throws {
+        try await fire("DELETE", "LiveTv/ListingProviders", query: ["id": id])
+    }
+
+    /// How the tuner's channels pair up with the feed's. The server downloads the feed to answer
+    /// this, so it fails for a bad feed and can take minutes for a big one.
+    func guideMatches(sourceId: String) async throws -> GuideMatches {
+        try await get("LiveTv/ChannelMappingOptions", query: ["providerId": sourceId], timeout: 300)
+    }
+
+    /// Pairs a tuner channel with a feed channel; nil goes back to automatic matching.
+    /// The server drops a mapping of a channel to itself, and toggles one that is sent twice.
+    func setGuideChannel(sourceId: String, tunerChannelId: String, feedChannelId: String?) async throws {
+        struct Body: Encodable { let providerId: String; let tunerChannelId: String; let providerChannelId: String }
+        let body = try Self.encoder.encode(Body(providerId: sourceId, tunerChannelId: tunerChannelId, providerChannelId: feedChannelId ?? tunerChannelId))
+        _ = try await request("POST", "LiveTv/ChannelMappings", body: body, timeout: 300)
+    }
+
+    func guideRefreshTask() async throws -> ServerTask? {
+        let all: [ServerTask] = try await get("ScheduledTasks")
+        return all.first { $0.key == "RefreshGuide" }
+    }
+
+    func startTask(_ id: String) async throws {
+        try await fire("POST", "ScheduledTasks/Running/\(id)")
     }
 
     // MARK: Quick Connect (sign in by approving a code from another signed-in device)
