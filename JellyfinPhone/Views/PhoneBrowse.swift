@@ -308,7 +308,7 @@ struct TrackRow: View {
             if showArt {
                 RemoteImage(track.posterURL(app.client, width: 120), symbol: "music.note").frame(width: 40, height: 40).clipShape(.rect(cornerRadius: 6))
             } else {
-                Text(number.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 24)
+                Text(number.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.4).frame(width: 24)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(track.name ?? "").font(.body).lineLimit(1)
