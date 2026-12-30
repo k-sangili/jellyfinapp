@@ -15,9 +15,15 @@ final class PlaybackCenter {
     private var artworkTask: Task<Void, Never>?
     private var artworkItemId: String?
     private var lastRemotePress = Date.distantPast
+    #if DEBUG
+    private var lockLogCount = 0
+    #endif
 
     init() {
         music.onStateChange = { [weak self] in self?.updateNowPlaying() }
+        #if os(iOS)
+        video.onStateChange = { [weak self] in self?.updateNowPlaying() }
+        #endif
         music.equalizer = equalizer
         installRemoteCommands()
     }
@@ -113,7 +119,7 @@ final class PlaybackCenter {
         #if os(tvOS)
         return video.isActive ? nil : music
         #else
-        return music
+        return shownEngine
         #endif
     }
 
@@ -143,29 +149,97 @@ final class PlaybackCenter {
             MainActor.assumeIsolated { self?.remoteTarget?.seek(to: e.positionTime) }
             return .success
         }
+        #if os(iOS)
+        c.skipForwardCommand.preferredIntervals = [10]
+        c.skipBackwardCommand.preferredIntervals = [10]
+        c.skipForwardCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remoteTarget?.skip(10) }; return .success }
+        c.skipBackwardCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.remoteTarget?.skip(-10) }; return .success }
+        #endif
+    }
+
+    /// The engine shown on the lock screen and in Control Center.
+    private var shownEngine: PlayerEngine {
+        #if os(iOS)
+        return video.isActive ? video : music
+        #else
+        return music
+        #endif
+    }
+
+    #if os(iOS)
+    /// Turns on the lock screen buttons that suit what's playing.
+    private func updateCommands(for engine: PlayerEngine) {
+        let c = MPRemoteCommandCenter.shared()
+        let isVideo = engine.kind == .video, live = engine.isLive
+        for command in [c.playCommand, c.pauseCommand, c.togglePlayPauseCommand] { command.isEnabled = true }
+        // Songs and channels step to the next one; movies and episodes skip within the video.
+        c.nextTrackCommand.isEnabled = !isVideo || (live && engine.hasNext)
+        c.previousTrackCommand.isEnabled = !isVideo || (live && engine.hasPrevious)
+        c.skipForwardCommand.isEnabled = isVideo && !live
+        c.skipBackwardCommand.isEnabled = isVideo && !live
+        c.changePlaybackPositionCommand.isEnabled = !live
+    }
+    #endif
+
+    #if DEBUG
+    /// JF_LOCKLOG=1 tells the (pretend) server which lock screen buttons are on, so UI tests can check them.
+    private func logCommands(_ engine: PlayerEngine) {
+        let env = ProcessInfo.processInfo.environment
+        guard env["JF_LOCKLOG"] != nil, let server = env["JF_SERVER"], var url = URLComponents(string: server + "/LockScreen") else { return }
+        let c = MPRemoteCommandCenter.shared(), info = MPNowPlayingInfoCenter.default().nowPlayingInfo
+        let on = [("play", c.playCommand), ("next", c.nextTrackCommand), ("skip", c.skipForwardCommand), ("scrub", c.changePlaybackPositionCommand)]
+            .filter { $0.1.isEnabled }.map(\.0).joined(separator: ",")
+        lockLogCount += 1   // requests can arrive out of order
+        url.queryItems = [.init(name: "n", value: String(format: "%05d", lockLogCount)), .init(name: "on", value: on), .init(name: "playing", value: "\(engine.isPlaying)"),
+                          .init(name: "title", value: info?[MPMediaItemPropertyTitle] as? String ?? "none")]
+        if let u = url.url { URLSession.shared.dataTask(with: u).resume() }
+    }
+    #endif
+
+    private func subtitle(for item: BaseItem) -> String {
+        switch item.kind {
+        case .tvChannel: item.currentProgram.flatMap { $0.isAiring() ? $0.name : nil } ?? ""
+        case .episode: [item.seriesName, item.episodeLabel].compactMap { $0 }.joined(separator: " · ")
+        case .audio: item.albumArtist ?? item.artists?.first ?? ""
+        default: Fmt.year(item) ?? ""
+        }
     }
 
     private func updateNowPlaying() {
         let center = MPNowPlayingInfoCenter.default()
-        guard let item = music.current, music.isActive else {
+        let engine = shownEngine
+        #if DEBUG
+        defer { logCommands(engine) }
+        #endif
+        #if os(iOS)
+        updateCommands(for: engine)
+        #endif
+        guard let item = engine.current, engine.isActive else {
+            artworkTask?.cancel()
+            artworkItemId = nil
             center.nowPlayingInfo = nil
             center.playbackState = .stopped
             return
         }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: item.name ?? "",
-            MPMediaItemPropertyArtist: item.albumArtist ?? item.artists?.first ?? "",
+            MPMediaItemPropertyArtist: subtitle(for: item),
             MPMediaItemPropertyAlbumTitle: item.album ?? "",
-            MPMediaItemPropertyPlaybackDuration: music.duration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: music.currentTime,
-            MPNowPlayingInfoPropertyPlaybackRate: music.isPlaying ? 1.0 : 0.0,
-            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+            MPMediaItemPropertyPlaybackDuration: engine.duration,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: engine.currentTime,
+            MPNowPlayingInfoPropertyPlaybackRate: engine.isPlaying ? Double(engine.player.rate) : 0.0,
+            MPNowPlayingInfoPropertyMediaType: (engine.kind == .video ? MPNowPlayingInfoMediaType.video : .audio).rawValue,
         ]
+        if engine.isLive {
+            info[MPNowPlayingInfoPropertyIsLiveStream] = true
+            info[MPMediaItemPropertyPlaybackDuration] = nil
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = nil
+        }
         if let existing = center.nowPlayingInfo?[MPMediaItemPropertyArtwork], artworkItemId == item.id {
             info[MPMediaItemPropertyArtwork] = existing
         }
         center.nowPlayingInfo = info
-        center.playbackState = music.isPlaying ? .playing : .paused
+        center.playbackState = engine.isPlaying ? .playing : .paused
 
         guard artworkItemId != item.id, let url = item.posterURL(app?.client, width: 600) else { return }
         artworkItemId = item.id
@@ -173,7 +247,7 @@ final class PlaybackCenter {
         artworkTask = Task {
             guard let image = await ImageLoader.shared.image(for: url), !Task.isCancelled else { return }
             let art = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-            var updated = center.nowPlayingInfo ?? [:]
+            guard var updated = center.nowPlayingInfo else { return }
             updated[MPMediaItemPropertyArtwork] = art
             center.nowPlayingInfo = updated
         }

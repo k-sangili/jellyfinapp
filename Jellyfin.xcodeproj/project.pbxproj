@@ -71,6 +71,7 @@
 		863702AD821A9194CDB75509 /* WatchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1FF5D6F6F1B90BDBD5294C /* WatchSetup.swift */; };
 		86CA3F7BD7EB347BE3C63469 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69B75C7180B2D133C8D544EB /* Formatting.swift */; };
 		8B65E9B824D827E4B25D2516 /* VideoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B2D401EEAEA7715827A53E /* VideoPlayerTests.swift */; };
+		90006E578FDE66805B2CE897 /* LockScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1E0F8B0C6B284597DC4B3E /* LockScreenTests.swift */; };
 		9027ED51C029C25B5E4FDCD5 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C94B47FD383F3A0BD81C53A /* AppModel.swift */; };
 		941D1760F2270465579EE334 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8084CB1A508E90AAD925467 /* HomeView.swift */; };
 		A09F85862D8EBB945403503D /* GuideSourceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C59B30A91BC7F04922187A08 /* GuideSourceView.swift */; };
@@ -196,6 +197,7 @@
 		C24702FD5EC603F00090715A /* TVRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVRoot.swift; sourceTree = "<group>"; };
 		C59B30A91BC7F04922187A08 /* GuideSourceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideSourceView.swift; sourceTree = "<group>"; };
 		CAFB268E71E9B1C52F0A0B36 /* Jellyfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jellyfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC1E0F8B0C6B284597DC4B3E /* LockScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenTests.swift; sourceTree = "<group>"; };
 		D31530B9E48B7C7D5BEC368E /* WatchImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchImageLoader.swift; sourceTree = "<group>"; };
 		D4AFA2C8138AC3A98A771590 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		D6D8FDC6C98844B283B61F72 /* TVBrowse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVBrowse.swift; sourceTree = "<group>"; };
@@ -354,6 +356,7 @@
 				4438FB31DEC5172976060F4F /* EvalCase.swift */,
 				3676D979B2760F9A30F5F177 /* FunctionTests.swift */,
 				E29B211E36E51A156AD57A99 /* LayoutTests.swift */,
+				CC1E0F8B0C6B284597DC4B3E /* LockScreenTests.swift */,
 				67B2D401EEAEA7715827A53E /* VideoPlayerTests.swift */,
 			);
 			path = JellyfinPhoneUITests;
@@ -761,6 +764,7 @@
 				72BE0442DDAECB80DD1A2FD8 /* EvalCase.swift in Sources */,
 				7BC51EAF148775F893D747A8 /* FunctionTests.swift in Sources */,
 				146250BDCBDBD1604F8C84E7 /* LayoutTests.swift in Sources */,
+				90006E578FDE66805B2CE897 /* LockScreenTests.swift in Sources */,
 				8B65E9B824D827E4B25D2516 /* VideoPlayerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1002,7 +1006,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = UR6CFN23ZD;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1073,7 +1077,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = UR6CFN23ZD;
 				ENABLE_HARDENED_RUNTIME = YES;

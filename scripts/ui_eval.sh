@@ -22,6 +22,7 @@ trap 'kill $SERVER 2>/dev/null' EXIT
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf "http://127.0.0.1:$PORT/_up" >/dev/null && break; sleep 0.3; done
 kill -0 $SERVER 2>/dev/null || { echo "The pretend server didn't start (is port $PORT in use?)"; exit 1; }
 
+START=$(date "+%Y-%m-%d %H:%M:%S")
 PARALLEL=YES; [ "$WORKERS" = 1 ] && PARALLEL=NO   # one at a time skips cloning the simulator
 ONLY=(); for t in "$@"; do ONLY+=("-only-testing:JellyfinPhoneUITests/$t"); done
 caffeinate -i xcodebuild test -project Jellyfin.xcodeproj -scheme LumijellyEval -destination "platform=iOS Simulator,name=$DEVICE" \
@@ -29,4 +30,9 @@ caffeinate -i xcodebuild test -project Jellyfin.xcodeproj -scheme LumijellyEval 
   -parallel-testing-enabled $PARALLEL -parallel-testing-worker-count "$WORKERS" ${ONLY[@]+"${ONLY[@]}"} >"$OUT/log.txt" 2>&1
 CODE=$?
 python3 evals/ios/report.py "$OUT" || CODE=1
+if grep -q "LockScreenTests" "$OUT/log.txt"; then
+  xcrun simctl boot "$DEVICE" 2>/dev/null
+  xcrun simctl spawn "$DEVICE" log show --start "$START" --style compact --predicate 'process == "mediaremoted" AND (eventMessage CONTAINS "setting supportedCommands" OR eventMessage CONTAINS "setting nowPlayingItem from")' 2>/dev/null |
+    python3 evals/ios/lockscreen.py || CODE=1
+fi
 exit $CODE

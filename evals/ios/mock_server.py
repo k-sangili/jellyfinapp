@@ -3,13 +3,14 @@
 
 Base address: http://127.0.0.1:PORT/<session>/<flags>
 Each <session> has its own state, so tests can run side by side. <flags> is "-" or a
-comma-separated list: noguide, nochannels, viewer (not an administrator), failhome, failplay.
+comma-separated list: noguide, nochannels, viewer (not an administrator), failhome, failplay,
+slow (takes 6 seconds to answer a play request, and 6 more to start the stream).
 
 Test-only endpoints: GET /<session>/<flags>/_log    what the app asked for
                      POST /_report                  a screen's result, saved under OUT
 Usage: mock_server.py PORT MEDIA_DIR OUT_DIR
 """
-import base64, datetime, json, os, re, struct, sys, threading, zlib
+import base64, datetime, json, os, re, struct, sys, threading, time, zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -141,6 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         with slock: s = sessions.setdefault(parts[0], Session())
         if p == "_log": return self.reply(s.log)
         body = json.loads(raw) if raw[:1] in (b"{", b"[") else {}
+        if "slow" in flags and re.search(r"/(PlaybackInfo|stream|master\.m3u8)$", p): time.sleep(6)
         with s.lock:
             if "/Images/" not in p: s.log.append(f"{self.command} {p}" + (f"?{u.query}" if u.query else "") + (f" {json.dumps(body)}" if body and "Name" not in p else ""))
             return self.api(s, flags, p, q, body)

@@ -62,10 +62,15 @@ final class PlayerEngine {
     private var countdownTask: Task<Void, Never>?
     private var loadGeneration = 0
     private var isScrubbing = false
+    private var lastRate: Float = 0
 
     init(kind: Kind) {
         self.kind = kind
         player.actionAtItemEnd = .pause
+        #if os(iOS)
+        // Keep the sound of a video going when the phone is locked.
+        player.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
+        #endif
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.tick(time) }
         }
@@ -310,7 +315,10 @@ final class PlayerEngine {
         if playing != isPlaying { isPlaying = playing; if playing { isLoading = false }; onStateChange?() }
         guard !isScrubbing else { return }
         let s = time.seconds
+        let jumped = s.isFinite && abs(s - currentTime) > 2 || player.rate != lastRate   // moved or sped up with AVKit's controls
         if s.isFinite { currentTime = s }
+        lastRate = player.rate
+        if jumped { onStateChange?() }
         if let d = player.currentItem?.duration.seconds, d.isFinite, d > 0 { duration = d }
         if reportedStart, Date().timeIntervalSince(lastReport) > 10, let client {
             lastReport = Date()
@@ -346,6 +354,10 @@ final class PlayerEngine {
         guard gen == loadGeneration else { return }
         guard let next = eps.first(where: { $0.id != item.id }) else { closeAfterLastVideo(); return }
         upNext = next
+        #if os(iOS)
+        // Nobody sees the countdown on a locked phone, and iOS suspends a silent app.
+        if UIApplication.shared.applicationState == .background { playUpNextNow(); return }
+        #endif
         countdown = 10
         countdownTask?.cancel()
         countdownTask = Task {

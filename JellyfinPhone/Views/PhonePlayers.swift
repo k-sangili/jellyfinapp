@@ -20,10 +20,11 @@ struct PhoneVideoPlayer: View {
         let video = app.playback.video
         ZStack {
             Color.black.ignoresSafeArea()
-            // The Up Next card replaces AVKit's controls, which it would otherwise cover.
-            AVPlayerControllerView(player: video.player, showsControls: video.upNext == nil) { taps += 1 }
+            // The Up Next card and the error message replace AVKit's controls, which they would otherwise cover.
+            // While loading, AVKit would show a crossed-out play button behind the spinner.
+            AVPlayerControllerView(player: video.player, showsControls: video.upNext == nil && !video.isLoading && video.error == nil) { taps += 1 }
                 .ignoresSafeArea()
-            if video.isLoading && video.currentTime < 0.5 {
+            if video.isLoading {
                 ProgressView().controlSize(.large).tint(.white)
             }
             if let error = video.error {
@@ -36,6 +37,15 @@ struct PhoneVideoPlayer: View {
                     }
                 }
                 .padding(30)
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if video.isLoading {   // AVKit's own close button is hidden
+                Button { video.stop() } label: { Image(systemName: "xmark").font(.headline).frame(width: 32, height: 32) }
+                    .buttonStyle(.glass).buttonBorderShape(.circle)
+                    .accessibilityLabel("Close")
+                    .padding(.leading, 16)
+                    .padding(.top, 8)
             }
         }
         .overlay(alignment: .leading) {
@@ -103,6 +113,8 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
         vc.allowsPictureInPicturePlayback = true
         vc.canStartPictureInPictureAutomaticallyFromInline = true
         vc.videoGravity = .resizeAspect
+        // PlaybackCenter runs the lock screen. AVKit would take its buttons over and leave them off for music.
+        vc.updatesNowPlayingInfoCenter = false
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
         tap.cancelsTouchesInView = false
         tap.delegate = context.coordinator

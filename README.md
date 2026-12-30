@@ -64,6 +64,7 @@ It's a native SwiftUI app that talks directly to the Jellyfin REST API, with no 
 
 ### Live TV (e.g. HDHomeRun)
 - **On Now** channel grid and a 6-hour **Guide** timeline (Mac); a channel list with what's airing (iPhone)
+- iPhone: movies, shows and Live TV keep playing with the phone locked, with play/pause and skip or channel buttons on the lock screen
 - Channel up/down in the player (⌘↑ / ⌘↓ on the Mac, chevrons on iPhone). It wraps around the list you tuned from, so with *Favorites only* on you surf just your favorites
 - **TV Guide Source:** add an XMLTV feed (`.xml` or `.xml.gz`, by link or server file path) from any of the apps. The server imports it, so every Jellyfin client gets the listings. The app checks that the feed loads, shows which channels matched and lets you match the rest by hand. Needs an administrator account
 - Favorite channels, plus search by channel name, number or show
