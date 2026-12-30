@@ -241,7 +241,7 @@ final class PlayerEngine {
             let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": ["Authorization": client.authorizationHeader]])
             let playerItem = AVPlayerItem(asset: asset)
             playerItem.preferredForwardBufferDuration = kind == .video ? 30 : 0
-            #if os(tvOS)
+            #if !os(macOS)
             if kind == .video { playerItem.externalMetadata = Self.metadata(for: item) }
             #endif
             if item.kind == .tvChannel {
@@ -366,7 +366,7 @@ final class PlayerEngine {
         #endif
     }
 
-    #if os(tvOS)
+    #if !os(macOS)
     /// Fits the info panel's three lines. The panel once hung in text layout on tvOS 27
     /// (watchdog kill), so keep it off the path that truncates long text with "MORE".
     private static func shortened(_ text: String) -> String {

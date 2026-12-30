@@ -11,7 +11,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    CURRENT_PROJECT_VERSION: "4"
     DEVELOPMENT_TEAM: UR6CFN23ZD
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "Apple Development"
@@ -120,6 +120,22 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  # The UI eval: run it with scripts/ui_eval.sh, which also starts the pretend server.
+  JellyfinPhoneUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - JellyfinPhoneUITests
+    dependencies:
+      - target: JellyfinPhone
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kamesh.lumijelly.uitests
+        TEST_TARGET_NAME: JellyfinPhone
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: NO
   JellyfinTV:
     type: application
     platform: tvOS
@@ -155,3 +171,14 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         TARGETED_DEVICE_FAMILY: "3"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  LumijellyEval:
+    build:
+      targets:
+        JellyfinPhone: all
+        JellyfinPhoneUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: JellyfinPhoneUITests
+          parallelizable: true

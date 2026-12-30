@@ -196,6 +196,10 @@ struct PhoneMainView: View {
         .fullScreenCover(isPresented: Binding(get: { app.playback.video.isActive }, set: { if !$0 { app.playback.video.stop() } })) {
             PhoneVideoPlayer()
         }
+        // The music player has nowhere to show an error, so use the alert.
+        .onChange(of: app.playback.music.error) { _, error in
+            if let error { app.playback.lastError = "Couldn't play \(app.playback.music.current?.name ?? "this song"). \(error)" }
+        }
         .alert("Playback", isPresented: Binding(get: { app.playback.lastError != nil }, set: { if !$0 { app.playback.lastError = nil } })) {
             Button("OK") { app.playback.lastError = nil }
         } message: { Text(app.playback.lastError ?? "") }
@@ -230,7 +234,9 @@ struct MiniPlayer: View {
                 Button { music.togglePlayPause() } label: {
                     Image(systemName: music.isPlaying ? "pause.fill" : "play.fill").font(.title3)
                 }
+                .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
                 Button { music.next() } label: { Image(systemName: "forward.fill") }.disabled(!music.hasNext)
+                    .accessibilityLabel("Next Track")
             }
         }
         .buttonStyle(.plain)

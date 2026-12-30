@@ -119,13 +119,13 @@ struct PhoneLibrariesView: View {
             Section {
                 ForEach(app.libraries) { lib in
                     NavigationLink(value: PhoneRoute.library(lib)) {
-                        Label(lib.name ?? "Library", systemImage: icon(lib.collectionType))
+                        Label(lib.name ?? "Library", systemImage: icon(lib.collectionType)).lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }
             }
             Section {
                 NavigationLink(value: PhoneRoute.library(BaseItem(id: "favorites", name: "Favorites", collectionType: "favorites"))) {
-                    Label("Favorites", systemImage: "heart.fill")
+                    Label("Favorites", systemImage: "heart.fill").lineLimit(1).minimumScaleFactor(0.5)
                 }
             }
         }
@@ -214,6 +214,7 @@ struct PhoneLibraryView: View {
                         Toggle("Unwatched Only", isOn: $unwatchedOnly)
                     }
                 } label: { Image(systemName: "line.3.horizontal.decrease") }
+                    .accessibilityLabel("Sort and Filter")
             }
         }
         .task(id: "\(sort.rawValue)\(ascending)\(unwatchedOnly)\(app.refreshToken)") { await reload() }

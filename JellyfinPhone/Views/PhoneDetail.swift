@@ -133,12 +133,14 @@ struct PhoneDetailView: View {
                             Task { try? await app.client?.setPlayed(it.id, !played); app.refreshToken += 1 }
                         } label: { Image(systemName: played ? "checkmark.circle.fill" : "checkmark.circle") }
                             .buttonStyle(.glass).controlSize(.large)
+                            .accessibilityLabel(played ? "Mark as Unwatched" : "Mark as Watched")
                     }
                     let fav = it.userData?.isFavorite == true
                     Button {
                         Task { try? await app.client?.setFavorite(it.id, !fav); app.refreshToken += 1 }
                     } label: { Image(systemName: fav ? "heart.fill" : "heart").foregroundStyle(fav ? .pink : .primary) }
                         .buttonStyle(.glass).controlSize(.large)
+                        .accessibilityLabel(fav ? "Remove from Favorites" : "Add to Favorites")
                 }
             }
             // On its own line: beside the buttons it squeezed "Resume" until the word broke.
