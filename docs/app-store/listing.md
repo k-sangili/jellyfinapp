@@ -41,7 +41,7 @@ To test with the Jellyfin project's public demo server:
 
 Why the app allows insecure HTTP loads: users enter their own server's address, and many home servers have no TLS certificate. These addresses can be local or on a private VPN, so they can't be listed in advance.
 
-Background audio is used for music playback.
+Background audio keeps music, movies, shows and live TV playing when the phone is locked. To see it, play a song or a movie and lock the phone; the lock screen has the playback controls.
 
 ## Screenshots
 
