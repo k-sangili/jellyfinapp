@@ -110,8 +110,9 @@ struct PhoneNowPlayingView: View {
                 queue
             } else {
                 Spacer(minLength: 0)
-                RemoteImage(music.current?.posterURL(app.client, width: 900), symbol: "music.note")
-                    .aspectRatio(1, contentMode: .fit)
+                // An overlay, so a cover that isn't square can't stretch the player past the screen.
+                Color.clear.aspectRatio(1, contentMode: .fit)
+                    .overlay { RemoteImage(music.current?.posterURL(app.client, width: 900), symbol: "music.note") }
                     .clipShape(.rect(cornerRadius: 16))
                     .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
                     .scaleEffect(music.isPlaying ? 1 : 0.88)

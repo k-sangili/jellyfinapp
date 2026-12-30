@@ -69,7 +69,7 @@ struct PhoneDetailView: View {
                     .shadow(radius: 20)
                 Text(it.name ?? "").font(.title2.bold()).multilineTextAlignment(.center)
                 if let a = it.albumArtist { Text(a).font(.headline).foregroundStyle(Theme.accent) }
-                Text([Fmt.year(it), tracks.isEmpty ? nil : "\(tracks.count) songs"].compactMap { $0 }.joined(separator: " · "))
+                Text([Fmt.year(it), tracks.isEmpty ? nil : tracks.count == 1 ? "1 song" : "\(tracks.count) songs"].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)

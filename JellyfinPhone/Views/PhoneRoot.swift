@@ -146,6 +146,8 @@ extension View {
         navigationDestination(for: PhoneRoute.self) { route in
             switch route {
             case .item(let item): PhoneDetailView(seed: item)
+            // Live TV has channels rather than items, so the poster grid would be empty.
+            case .library(let lib) where lib.collectionType == "livetv": PhoneLiveTVView()
             case .library(let lib): PhoneLibraryView(library: lib)
             case .person(let p): PhonePersonView(person: p)
             }
