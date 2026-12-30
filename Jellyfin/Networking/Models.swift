@@ -300,6 +300,47 @@ enum LiveDate {
     static func encode(_ d: Date) -> String { formatter.string(from: d) }
 }
 
+// MARK: - TV guide sources
+
+/// A guide provider configured on the server (Jellyfin "ListingsProviderInfo").
+struct GuideSource: Codable, Hashable, Identifiable {
+    var id: String
+    var type: String?
+    var path: String?
+
+    var isXMLTV: Bool { type?.lowercased() == "xmltv" }
+
+    /// The feed address without its query or login, which often hold an account token.
+    var displayName: String {
+        guard isXMLTV else { return type?.lowercased() == "schedulesdirect" ? "Schedules Direct" : type ?? "Guide provider" }
+        guard let path, path.lowercased().hasPrefix("http"), let c = URLComponents(string: path), let host = c.host else { return path ?? "XMLTV" }
+        return host + c.path
+    }
+}
+
+/// Tuner channels and the feed channels they are paired with.
+struct GuideMatches: Codable, Hashable {
+    struct TunerChannel: Codable, Hashable, Identifiable {
+        var id: String
+        var name: String?
+        var providerChannelId: String?
+        var providerChannelName: String?
+    }
+    var tunerChannels: [TunerChannel]
+    var providerChannels: [NameIdPair]
+
+    var matched: Int { tunerChannels.count { $0.providerChannelId != nil } }
+}
+
+struct ServerTask: Codable, Hashable, Identifiable {
+    struct Result: Codable, Hashable { var endTimeUtc: String?; var status: String? }
+    var id: String
+    var key: String?
+    var state: String?
+    var currentProgressPercentage: Double?
+    var lastExecutionResult: Result?
+}
+
 // MARK: - Quick Connect / Sessions
 
 struct QuickConnectResult: Codable, Hashable {

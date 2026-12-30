@@ -2,7 +2,7 @@ import Foundation
 import WatchConnectivity
 import os
 
-private let log = Logger(subsystem: "com.kamesh.jellyfin.phone", category: "watch")
+private let log = Logger(subsystem: "com.kamesh.lumijelly", category: "watch")
 
 /// Sets up the Apple Watch app from the iPhone's sign-in:
 /// 1. pushes the server's addresses to the watch (application context), so it can connect;

@@ -6,14 +6,25 @@ import MediaPlayer
 
 struct PhoneVideoPlayer: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var showChannelButtons = true
+    @State private var taps = 0
+
+    private func channelButton(_ name: String, _ symbol: String, by step: Int) -> some View {
+        Button { app.playback.video.changeChannel(by: step) } label: { Image(systemName: symbol).font(.headline).frame(width: 32, height: 32) }
+            .buttonStyle(.glass).buttonBorderShape(.circle)
+            .accessibilityLabel(name)
+    }
 
     var body: some View {
         let video = app.playback.video
         ZStack {
             Color.black.ignoresSafeArea()
-            AVPlayerControllerView(player: video.player)
+            // The Up Next card and the error message replace AVKit's controls, which they would otherwise cover.
+            // While loading, AVKit would show a crossed-out play button behind the spinner.
+            AVPlayerControllerView(player: video.player, showsControls: video.upNext == nil && !video.isLoading && video.error == nil) { taps += 1 }
                 .ignoresSafeArea()
-            if video.isLoading && video.currentTime < 0.5 {
+            if video.isLoading {
                 ProgressView().controlSize(.large).tint(.white)
             }
             if let error = video.error {
@@ -29,32 +40,35 @@ struct PhoneVideoPlayer: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            HStack(spacing: 10) {
-                Button { video.stop() } label: { Image(systemName: "xmark").font(.headline).frame(width: 40, height: 40) }
+            if video.isLoading {   // AVKit's own close button is hidden
+                Button { video.stop() } label: { Image(systemName: "xmark").font(.headline).frame(width: 32, height: 32) }
                     .buttonStyle(.glass).buttonBorderShape(.circle)
-                if video.isLive, let ch = video.current {
-                    if video.queue.count > 1 {
-                        Button { video.changeChannel(by: -1) } label: { Image(systemName: "chevron.down").frame(width: 32, height: 32) }
-                            .buttonStyle(.glass).buttonBorderShape(.circle)
-                            .accessibilityLabel("Previous channel")
-                    }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text([ch.channelNumber, ch.name].compactMap { $0 }.joined(separator: "  "))
-                            .font(.caption.weight(.semibold)).lineLimit(1)
-                        if let p = ch.currentProgram, p.isAiring(), let name = p.name {
-                            Text(name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .glassEffect(.regular, in: .capsule)
-                    if video.queue.count > 1 {
-                        Button { video.changeChannel(by: 1) } label: { Image(systemName: "chevron.up").frame(width: 32, height: 32) }
-                            .buttonStyle(.glass).buttonBorderShape(.circle)
-                            .accessibilityLabel("Next channel")
-                    }
-                }
+                    .accessibilityLabel("Close")
+                    .padding(.leading, 16)
+                    .padding(.top, 8)
             }
-            .padding(.leading, 16).padding(.top, 8)
+        }
+        .overlay(alignment: .leading) {
+            if video.isLive, video.queue.count > 1, showChannelButtons || !video.isPlaying || voiceOver {
+                // On the left edge: AVKit keeps its own controls along the top, middle and bottom.
+                VStack(spacing: 14) {
+                    channelButton("Next channel", "chevron.up", by: 1)
+                    channelButton("Previous channel", "chevron.down", by: -1)
+                }
+                .padding(.leading, 16)
+                // Upright, AVKit's skip buttons reach almost to the edge, so sit above them.
+                .visualEffect { v, g in
+                    let screen = g.bounds(of: .named("player")) ?? .zero
+                    return v.offset(y: screen.height > screen.width ? -screen.height * 0.2 : 0)
+                }
+                .transition(.opacity)
+            }
+        }
+        // Shown for a few seconds after a tap or a channel change, like AVKit's controls.
+        .task(id: "\(taps)|\(video.index)") {
+            withAnimation { showChannelButtons = true }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { withAnimation { showChannelButtons = false } }
         }
         .overlay(alignment: .bottomTrailing) {
             if let next = video.upNext {
@@ -68,9 +82,11 @@ struct PhoneVideoPlayer: View {
                 }
                 .padding(16)
                 .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                .frame(maxWidth: 380, alignment: .trailing)
                 .padding(24)
             }
         }
+        .coordinateSpace(.named("player"))
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
     }
@@ -79,6 +95,17 @@ struct PhoneVideoPlayer: View {
 /// AVKit's full player UI: scrubbing, audio/subtitle menus, AirPlay and Picture in Picture.
 struct AVPlayerControllerView: UIViewControllerRepresentable {
     let player: AVPlayer
+    var showsControls = true
+    /// Called for every tap on the video, alongside AVKit's own handling.
+    var onTap: () -> Void = {}
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var onTap: () -> Void = {}
+        @objc func tapped() { onTap() }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let vc = AVPlayerViewController()
@@ -86,11 +113,19 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
         vc.allowsPictureInPicturePlayback = true
         vc.canStartPictureInPictureAutomaticallyFromInline = true
         vc.videoGravity = .resizeAspect
+        // PlaybackCenter runs the lock screen. AVKit would take its buttons over and leave them off for music.
+        vc.updatesNowPlayingInfoCenter = false
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
+        tap.cancelsTouchesInView = false
+        tap.delegate = context.coordinator
+        vc.view.addGestureRecognizer(tap)
         return vc
     }
 
     func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {
+        context.coordinator.onTap = onTap
         if vc.player !== player { vc.player = player }
+        if vc.showsPlaybackControls != showsControls { vc.showsPlaybackControls = showsControls }
     }
 }
 
@@ -110,8 +145,9 @@ struct PhoneNowPlayingView: View {
                 queue
             } else {
                 Spacer(minLength: 0)
-                RemoteImage(music.current?.posterURL(app.client, width: 900), symbol: "music.note")
-                    .aspectRatio(1, contentMode: .fit)
+                // An overlay, so a cover that isn't square can't stretch the player past the screen.
+                Color.clear.aspectRatio(1, contentMode: .fit)
+                    .overlay { RemoteImage(music.current?.posterURL(app.client, width: 900), symbol: "music.note") }
                     .clipShape(.rect(cornerRadius: 16))
                     .shadow(color: .black.opacity(0.5), radius: 30, y: 16)
                     .scaleEffect(music.isPlaying ? 1 : 0.88)
@@ -131,6 +167,7 @@ struct PhoneNowPlayingView: View {
                        in: 0...max(music.duration, 1)) { editing in
                     if editing { music.beginScrub() } else if let s = scrub { music.endScrub(at: s); scrub = nil }
                 }
+                .accessibilityLabel("Position").accessibilityValue(Fmt.clock(scrub ?? music.currentTime))
                 HStack {
                     Text(Fmt.clock(scrub ?? music.currentTime))
                     Spacer()
@@ -145,19 +182,24 @@ struct PhoneNowPlayingView: View {
                 Button { music.toggleShuffle() } label: {
                     Image(systemName: "shuffle").foregroundStyle(music.shuffleEnabled ? Theme.accent : .secondary)
                 }
+                .accessibilityLabel("Shuffle").accessibilityValue(music.shuffleEnabled ? "On" : "Off")
                 Spacer()
                 Button { music.previous() } label: { Image(systemName: "backward.fill").font(.title) }
+                    .accessibilityLabel("Previous Track")
                 Spacer()
                 Button { music.togglePlayPause() } label: {
                     Image(systemName: music.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 44))
                 }
+                .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
                 Spacer()
                 Button { music.next() } label: { Image(systemName: "forward.fill").font(.title) }.disabled(!music.hasNext)
+                    .accessibilityLabel("Next Track")
                 Spacer()
                 Button { music.cycleRepeat() } label: {
                     Image(systemName: music.repeatMode == .one ? "repeat.1" : "repeat")
                         .foregroundStyle(music.repeatMode == .off ? .secondary : Theme.accent)
                 }
+                .accessibilityLabel("Repeat").accessibilityValue(music.repeatMode == .off ? "Off" : music.repeatMode == .one ? "One" : "All")
             }
             .buttonStyle(.plain)
 
@@ -173,6 +215,7 @@ struct PhoneNowPlayingView: View {
                 Button { withAnimation { showQueue.toggle() } } label: {
                     Image(systemName: "list.bullet").font(.title3).foregroundStyle(showQueue ? Theme.accent : .secondary)
                 }
+                .accessibilityLabel(showQueue ? "Hide Queue" : "Show Queue")
             }
             .buttonStyle(.plain)
         }
@@ -255,9 +298,10 @@ struct PhoneLiveTVView: View {
                 if noGuide && !favoritesOnly && query.isEmpty {
                     Section {
                         Label {
-                            Text("No TV guide data. Channels play fine; add a guide provider (XMLTV or Schedules Direct) under Live TV in the Jellyfin Dashboard to see what's on.")
+                            Text("No TV guide data. Channels play fine; add an XMLTV guide source to see what's on.")
                                 .font(.footnote).foregroundStyle(.secondary)
                         } icon: { Image(systemName: "calendar.badge.exclamationmark").foregroundStyle(.orange) }
+                        NavigationLink("Set Up Guide") { GuideSourceView() }
                     }
                 }
                 ForEach(shown) { ch in row(ch, now: ctx.date) }

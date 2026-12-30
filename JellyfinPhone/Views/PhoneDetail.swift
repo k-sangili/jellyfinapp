@@ -14,6 +14,7 @@ struct PhoneDetailView: View {
     @State private var similar: [BaseItem] = []
     @State private var error: String?
     @State private var overviewExpanded = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var it: BaseItem { item ?? seed }
     private var isMusic: Bool { [.musicAlbum, .playlist].contains(it.kind) }
@@ -68,15 +69,17 @@ struct PhoneDetailView: View {
                     .shadow(radius: 20)
                 Text(it.name ?? "").font(.title2.bold()).multilineTextAlignment(.center)
                 if let a = it.albumArtist { Text(a).font(.headline).foregroundStyle(Theme.accent) }
-                Text([Fmt.year(it), tracks.isEmpty ? nil : "\(tracks.count) songs"].compactMap { $0 }.joined(separator: " · "))
+                Text([Fmt.year(it), tracks.isEmpty ? nil : tracks.count == 1 ? "1 song" : "\(tracks.count) songs"].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 110)
         } else {
             ZStack(alignment: .bottomLeading) {
-                RemoteImage(it.backdropURL(app.client, width: 1200) ?? it.posterURL(app.client, width: 800))
-                    .frame(height: 330).frame(maxWidth: .infinity).clipped()
+                // An overlay, so a wide backdrop can't stretch the page past the screen.
+                Color.clear.frame(height: 330)
+                    .overlay { RemoteImage(it.backdropURL(app.client, width: 1200) ?? it.posterURL(app.client, width: 800)) }
+                    .clipped()
                 LinearGradient(colors: [.clear, Theme.background], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 6) {
                     if let logo = it.logoURL(app.client) {
@@ -107,31 +110,43 @@ struct PhoneDetailView: View {
     // MARK: Actions
 
     private var actions: some View {
-        HStack(spacing: 10) {
-            if isMusic || it.kind == .musicArtist {
-                Button { app.playback.play(item: it) } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity) }
+        // At accessibility text sizes the labels don't fit side by side, so stack them.
+        let row = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(alignment: .leading, spacing: 8) {
+            row {
+                if isMusic || it.kind == .musicArtist {
+                    Button { app.playback.play(item: it) } label: { Label("Play", systemImage: "play.fill").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity) }
+                        .buttonStyle(.glassProminent).controlSize(.large)
+                    Button { app.playback.shuffle(it) } label: { Label("Shuffle", systemImage: "shuffle").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity) }
+                        .buttonStyle(.glass).controlSize(.large)
+                } else {
+                    Button { app.playback.play(item: it) } label: {
+                        Label(it.isPlayable && it.resumeTicks != nil ? "Resume" : "Play", systemImage: "play.fill").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                    }
                     .buttonStyle(.glassProminent).controlSize(.large)
-                Button { app.playback.shuffle(it) } label: { Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity) }
-                    .buttonStyle(.glass).controlSize(.large)
-            } else {
-                Button { app.playback.play(item: it) } label: {
-                    Label(it.isPlayable && it.resumeTicks != nil ? "Resume" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent).controlSize(.large)
-                if let left = Fmt.remaining(it) { Text(left).font(.caption).foregroundStyle(.secondary) }
+                HStack(spacing: 10) {
+                    let played = it.userData?.played == true
+                    if !isMusic && it.kind != .musicArtist {
+                        Button {
+                            Task { try? await app.client?.setPlayed(it.id, !played); app.refreshToken += 1 }
+                        } label: { Image(systemName: played ? "checkmark.circle.fill" : "checkmark.circle") }
+                            .buttonStyle(.glass).controlSize(.large)
+                            .accessibilityLabel(played ? "Mark as Unwatched" : "Mark as Watched")
+                    }
+                    let fav = it.userData?.isFavorite == true
+                    Button {
+                        Task { try? await app.client?.setFavorite(it.id, !fav); app.refreshToken += 1 }
+                    } label: { Image(systemName: fav ? "heart.fill" : "heart").foregroundStyle(fav ? .pink : .primary) }
+                        .buttonStyle(.glass).controlSize(.large)
+                        .accessibilityLabel(fav ? "Remove from Favorites" : "Add to Favorites")
+                }
             }
-            let played = it.userData?.played == true
-            if !isMusic && it.kind != .musicArtist {
-                Button {
-                    Task { try? await app.client?.setPlayed(it.id, !played); app.refreshToken += 1 }
-                } label: { Image(systemName: played ? "checkmark.circle.fill" : "checkmark.circle") }
-                    .buttonStyle(.glass).controlSize(.large)
+            // On its own line: beside the buttons it squeezed "Resume" until the word broke.
+            if !isMusic, it.kind != .musicArtist, let left = Fmt.remaining(it) {
+                Text(left).font(.caption).foregroundStyle(.secondary)
             }
-            let fav = it.userData?.isFavorite == true
-            Button {
-                Task { try? await app.client?.setFavorite(it.id, !fav); app.refreshToken += 1 }
-            } label: { Image(systemName: fav ? "heart.fill" : "heart").foregroundStyle(fav ? .pink : .primary) }
-                .buttonStyle(.glass).controlSize(.large)
         }
     }
 

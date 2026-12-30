@@ -31,8 +31,8 @@ struct PhoneConnectView: View {
                     VStack(spacing: 12) {
                         Image("Logo").resizable().scaledToFit().frame(width: 96, height: 96)
                             .clipShape(.rect(cornerRadius: 22))
-                        Text("Connect to Jellyfin").font(.title2.bold())
-                        Text("Enter your server's address, e.g. 192.168.1.5:8096 or a Tailscale name.")
+                        Text("Welcome to Lumijelly").font(.title2.bold())
+                        Text("Enter your Jellyfin server's address, e.g. 192.168.1.5:8096 or a Tailscale name.")
                             .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity).listRowBackground(Color.clear)
@@ -146,6 +146,8 @@ extension View {
         navigationDestination(for: PhoneRoute.self) { route in
             switch route {
             case .item(let item): PhoneDetailView(seed: item)
+            // Live TV has channels rather than items, so the poster grid would be empty.
+            case .library(let lib) where lib.collectionType == "livetv": PhoneLiveTVView()
             case .library(let lib): PhoneLibraryView(library: lib)
             case .person(let p): PhonePersonView(person: p)
             }
@@ -194,6 +196,10 @@ struct PhoneMainView: View {
         .fullScreenCover(isPresented: Binding(get: { app.playback.video.isActive }, set: { if !$0 { app.playback.video.stop() } })) {
             PhoneVideoPlayer()
         }
+        // The music player has nowhere to show an error, so use the alert.
+        .onChange(of: app.playback.music.error) { _, error in
+            if let error { app.playback.lastError = "Couldn't play \(app.playback.music.current?.name ?? "this song"). \(error)" }
+        }
         .alert("Playback", isPresented: Binding(get: { app.playback.lastError != nil }, set: { if !$0 { app.playback.lastError = nil } })) {
             Button("OK") { app.playback.lastError = nil }
         } message: { Text(app.playback.lastError ?? "") }
@@ -228,7 +234,9 @@ struct MiniPlayer: View {
                 Button { music.togglePlayPause() } label: {
                     Image(systemName: music.isPlaying ? "pause.fill" : "play.fill").font(.title3)
                 }
+                .accessibilityLabel(music.isPlaying ? "Pause" : "Play")
                 Button { music.next() } label: { Image(systemName: "forward.fill") }.disabled(!music.hasNext)
+                    .accessibilityLabel("Next Track")
             }
         }
         .buttonStyle(.plain)
@@ -245,6 +253,14 @@ struct PhoneSettingsView: View {
     @State private var newAddress = ""
     @State private var adding = false
     @State private var addError: String?
+    /// Debug builds: JF_GUIDE_SETUP=1 with JF_TAB=settings opens the guide source screen on launch.
+    @State private var showGuideSource: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["JF_GUIDE_SETUP"] != nil
+        #else
+        return false
+        #endif
+    }()
     @AppStorage("jf.remoteBitrate") private var remoteBitrate = 20_000_000
 
     var body: some View {
@@ -303,6 +319,10 @@ struct PhoneSettingsView: View {
                     Text("Original").tag(DeviceProfile.maxBitrate)
                 }
             }
+            Section("Live TV") {
+                Button { showGuideSource = true } label: { LabeledContent("TV Guide Source") { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary) } }
+                    .foregroundStyle(.primary)
+            }
             Section("Music") {
                 NavigationLink("Equalizer") { PhoneEqualizerView() }
             }
@@ -310,10 +330,16 @@ struct PhoneSettingsView: View {
                 Label("Signed in on Apple Watch automatically", systemImage: "applewatch")
                     .font(.footnote).foregroundStyle(.secondary)
             } footer: {
-                Text("Open Jellyfin on your watch while this iPhone is nearby; it connects and signs in on its own.")
+                Text("Open Lumijelly on your watch while this iPhone is nearby; it connects and signs in on its own.")
+            }
+            Section("About") {
+                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                Link("Privacy Policy", destination: URL(string: "https://github.com/k-sangili/jellyfinapp/blob/main/PRIVACY.md")!)
+                Link("Support", destination: URL(string: "https://github.com/k-sangili/jellyfinapp/issues")!)
             }
         }
         .navigationTitle("Settings")
+        .navigationDestination(isPresented: $showGuideSource) { GuideSourceView() }
     }
 }
 

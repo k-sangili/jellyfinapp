@@ -83,7 +83,8 @@ struct PhoneHero: View {
             ForEach(items) { item in
                 NavigationLink(value: PhoneRoute.item(item)) {
                     ZStack(alignment: .bottomLeading) {
-                        RemoteImage(item.backdropURL(app.client, width: 1200))
+                        // An overlay, so an unusually shaped backdrop can't push the title off the card.
+                        Color.clear.overlay { RemoteImage(item.backdropURL(app.client, width: 1200)) }
                         LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
                         VStack(alignment: .leading, spacing: 4) {
                             if let logo = item.logoURL(app.client) {
@@ -118,13 +119,13 @@ struct PhoneLibrariesView: View {
             Section {
                 ForEach(app.libraries) { lib in
                     NavigationLink(value: PhoneRoute.library(lib)) {
-                        Label(lib.name ?? "Library", systemImage: icon(lib.collectionType))
+                        Label(lib.name ?? "Library", systemImage: icon(lib.collectionType)).lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }
             }
             Section {
                 NavigationLink(value: PhoneRoute.library(BaseItem(id: "favorites", name: "Favorites", collectionType: "favorites"))) {
-                    Label("Favorites", systemImage: "heart.fill")
+                    Label("Favorites", systemImage: "heart.fill").lineLimit(1).minimumScaleFactor(0.5)
                 }
             }
         }
@@ -188,6 +189,18 @@ struct PhoneLibraryView: View {
             if loading { ProgressView().padding() }
             if let error { ErrorView(message: error) { Task { await reload() } } }
         }
+        .overlay {
+            // total stays .max until a load finishes.
+            if items.isEmpty, !loading, error == nil, total != .max {
+                if isFavorites {
+                    ContentUnavailableView("No Favorites", systemImage: "heart", description: Text("Tap the heart on anything to add it here."))
+                } else if unwatchedOnly {
+                    ContentUnavailableView("Nothing Unwatched", systemImage: "checkmark.circle", description: Text("You've watched everything here."))
+                } else {
+                    ContentUnavailableView("Nothing Here Yet", systemImage: "folder", description: Text("This library is empty on your server."))
+                }
+            }
+        }
         .navigationTitle(library.name ?? "")
         .toolbar {
             if library.collectionType == "music" {
@@ -201,6 +214,7 @@ struct PhoneLibraryView: View {
                         Toggle("Unwatched Only", isOn: $unwatchedOnly)
                     }
                 } label: { Image(systemName: "line.3.horizontal.decrease") }
+                    .accessibilityLabel("Sort and Filter")
             }
         }
         .task(id: "\(sort.rawValue)\(ascending)\(unwatchedOnly)\(app.refreshToken)") { await reload() }
@@ -308,7 +322,7 @@ struct TrackRow: View {
             if showArt {
                 RemoteImage(track.posterURL(app.client, width: 120), symbol: "music.note").frame(width: 40, height: 40).clipShape(.rect(cornerRadius: 6))
             } else {
-                Text(number.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).frame(width: 24)
+                Text(number.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.4).frame(width: 24)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(track.name ?? "").font(.body).lineLimit(1)

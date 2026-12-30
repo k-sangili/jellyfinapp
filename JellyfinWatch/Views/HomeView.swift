@@ -40,7 +40,7 @@ struct HomeView: View {
                     NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gear") }
                 }
             }
-            .navigationTitle("Jellyfin")
+            .navigationTitle("Lumijelly")
             .refreshable { await model.reloadLibraries() }
         }
     }

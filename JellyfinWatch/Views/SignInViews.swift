@@ -44,7 +44,7 @@ struct ConnectView: View {
                     .disabled(address.isEmpty || busy)
                 }
             }
-            .navigationTitle("Jellyfin")
+            .navigationTitle("Lumijelly")
         }
         .onAppear { if address.isEmpty, let base = model.client?.baseURL { address = base.absoluteString } }
     }

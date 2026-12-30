@@ -76,6 +76,7 @@ struct LiveTVView: View {
     @State private var tab: Tab = .onNow
     @State private var favoritesOnly = false
     @State private var query = ""
+    @State private var showGuideSource = false
 
     #if DEBUG
     nonisolated(unsafe) static var debugAutoplayed = false
@@ -134,10 +135,12 @@ struct LiveTVView: View {
                     .help("Show favorite channels only")
             }
         }
+        .sheet(isPresented: $showGuideSource) { GuideSourceSheet() }
         .task(id: app.refreshToken) {
             await model.load(client: app.client)
             #if DEBUG
             if ProcessInfo.processInfo.environment["JF_LIVETV"] == "guide" { tab = .guide }
+            if ProcessInfo.processInfo.environment["JF_LIVETV"] == "setup" { showGuideSource = true }
             if ProcessInfo.processInfo.environment["JF_LIVETV"] == "play", !LiveTVView.debugAutoplayed,
                let first = visible.first(where: { model.nowPlaying(on: $0) != nil }) ?? visible.first {
                 LiveTVView.debugAutoplayed = true
@@ -160,7 +163,7 @@ struct LiveTVView: View {
             Image(systemName: "calendar.badge.exclamationmark").font(.title2).foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 2) {
                 Text("No TV guide data").font(.headline)
-                Text("Channels play fine, but your server has no program listings. In the Jellyfin Dashboard, open Live TV and add a TV guide data provider (XMLTV or Schedules Direct), then refresh the guide.")
+                Text("Channels play fine, but your server has no program listings right now. Add an XMLTV guide source to see what's on.")
                     // No fixedSize here: AppKit measures the window's minimum size with a near-zero
                     // width, and a vertically fixed Text then wraps word-per-line and forces the
                     // whole window content ~2400pt tall (sidebar and banner pushed off-screen).
@@ -168,6 +171,7 @@ struct LiveTVView: View {
             }
             Spacer()
             Button("Refresh") { Task { await model.load(client: app.client) } }.buttonStyle(.glass)
+            Button("Set Up Guide…") { showGuideSource = true }.buttonStyle(.glassProminent)
         }
         .padding(14)
         .glassEffect(.regular, in: .rect(cornerRadius: 16))

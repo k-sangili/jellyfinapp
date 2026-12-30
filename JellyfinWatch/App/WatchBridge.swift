@@ -2,7 +2,7 @@ import Foundation
 import WatchConnectivity
 import os
 
-private let log = Logger(subsystem: "com.kamesh.jellyfin.watch", category: "bridge")
+private let log = Logger(subsystem: "com.kamesh.lumijelly.watch", category: "bridge")
 
 /// Receives the iPhone's server addresses and asks the phone to approve this watch's Quick Connect code.
 @MainActor

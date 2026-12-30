@@ -2,10 +2,13 @@ import AppKit
 // Renders the app icon at 1024px: a bioluminescent jellyfish in a deep-ocean
 // squircle. Its bell carries a play-button cut-out and its tentacles trail like
 // fins in a current.
-// Usage: swift scripts/make_icon.swift out.png [--mark]   (--mark: no background, for in-app use)
+// Usage: swift scripts/make_icon.swift out.png [--mark | --square]
+//   --mark: no background, for in-app use
+//   --square: full-bleed and opaque, for iPhone and Apple Watch (the system rounds the corners)
 
 let size: CGFloat = 1024
 let markOnly = CommandLine.arguments.contains("--mark")
+let square = CommandLine.arguments.contains("--square")
 let space = CGColorSpaceCreateDeviceRGB()
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: a)
@@ -18,10 +21,13 @@ let img = NSImage(size: NSSize(width: size, height: size))
 img.lockFocus()
 let ctx = NSGraphicsContext.current!.cgContext
 
+// Full-bleed icons scale the squircle's straight-edged interior up to the canvas.
+if square { ctx.translateBy(x: 512, y: 512); ctx.scaleBy(x: 1024 / 824, y: 1024 / 824); ctx.translateBy(x: -512, y: -512) }
+
 // MARK: Background squircle
 let inset: CGFloat = 100
 let rect = CGRect(x: inset, y: inset, width: size - inset * 2, height: size - inset * 2)
-let squircle = CGPath(roundedRect: rect, cornerWidth: 185, cornerHeight: 185, transform: nil)
+let squircle = square ? CGPath(rect: rect, transform: nil) : CGPath(roundedRect: rect, cornerWidth: 185, cornerHeight: 185, transform: nil)
 if !markOnly {
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 30, color: rgb(0x000000, 0.4))
@@ -106,7 +112,7 @@ ctx.restoreGState()
 ctx.saveGState()
 ctx.addPath(bell); ctx.clip()
 ctx.drawLinearGradient(gradient([(0xFF7AD9, 1, 0), (0xA45BFF, 1, 0.5), (0x46D9FF, 1, 1)]),
-                       start: CGPoint(x: 380, y: crown), end: CGPoint(x: 640, y: bellBottom - 50), options: [])
+                       start: CGPoint(x: 380, y: crown), end: CGPoint(x: 640, y: bellBottom - 50), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 // glassy highlight
 ctx.drawRadialGradient(gradient([(0xFFFFFF, 0.55, 0), (0xFFFFFF, 0, 1)]),
                        startCenter: CGPoint(x: 400, y: 760), startRadius: 0,
@@ -147,5 +153,12 @@ if !markOnly {
 }
 
 img.unlockFocus()
-let rep = NSBitmapImageRep(data: img.tiffRepresentation!)!
+var rep = NSBitmapImageRep(data: img.tiffRepresentation!)!
+if square {
+    // App Store icons must be exactly 1024 px with no alpha channel.
+    let flat = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0,
+                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    flat.draw(rep.cgImage!, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    rep = NSBitmapImageRep(cgImage: flat.makeImage()!)
+}
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
